@@ -1,0 +1,18 @@
+# ~/.zloop/places.toml 로 복사해 고쳐 씀. 필요 없는 줄은 지움.
+repo = "~/work/my_repo"           # 본 저장소 — 트리 맞춤·정리
+trunk = "origin/main"
+main = "~/work/docs"              # 문서 뿌리 — 설계 문서·정리
+channels = "~/work/docs/채널"     # 세션 채널(codex/ 질의 포함)
+sangsi = "~/work/docs/상시"       # 지금.md · 자리_지도.md
+# place_map = "~/work/docs/상시/자리_지도.md"
+scratch_root = "~/scratch"        # zloop cleanup 이 scratch_<이름>/ 만 건드림
+# suite_root = "~/.zloop/state/suite"
+# heavy_slots = 1
+# heavy_mem = "3G"
+# mem_low = "4G"
+# mem_floor = "2G"
+# mem_protect = ["mlx_lm"]        # mem-guard 가 안 죽이는 것
+# old_mains = []                  # 읽기만 하는 옛 문서 폴더
+
+[report_dirs]
+# owner_review = "~/work/docs/확인용"

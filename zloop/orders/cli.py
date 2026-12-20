@@ -1,4 +1,7 @@
 """`zloop order <명령>`."""
+from datetime import datetime, timedelta, timezone
+
+from ..maint import order_audit
 from . import daily, orders
 
 
@@ -64,6 +67,13 @@ def run_slips(a):
     print("\n".join([f"오너께 올릴 미루기 청 {len(found)}", *found]))
 
 
+def run_said(a):
+    since = datetime.now(timezone.utc) - timedelta(days=a.days)
+    for i, u in enumerate(order_audit.utterances(since), 1):
+        one = " ".join(u["text"].split())
+        print(f"L{i} [{u['sid']}] {one}")
+
+
 def run_list(a):
     found = [o for o in orders.state() if a.all or o["open"]]
     print("\n".join([f"지시 {len(found)}", *map(orders.line, found)]))
@@ -94,6 +104,7 @@ def register(sub):
             p.add_argument(f"--{option}", required=True)
         return p
 
+    cmd("said", run_said, "지난 며칠 사람이 친 말", ident=False).add_argument("--days", type=int, default=7)
     p = cmd("add", run_add, "지시 열기", ident=False, need=("end",))
     p.add_argument("text")
     for option in ("who", "first", "check", "by", "quote", "after"):
