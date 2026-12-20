@@ -1,6 +1,5 @@
 """`zloop hook` · `zloop plan` · `zloop push`."""
 import os
-import subprocess
 
 from . import entry, pre_push, root_sweep
 

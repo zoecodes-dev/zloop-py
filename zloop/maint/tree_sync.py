@@ -66,9 +66,8 @@ def sync(tree, trunk, busy, dry=False, day="x"):
 
 def standing(repo):
     """roles.toml 의 cwd 가운데 이 저장소의 덧 worktree."""
-    listed = [line[9:] for line in scope.git(repo, "worktree", "list", "--porcelain").splitlines() if line.startswith("worktree ")]
     wanted = {os.path.realpath(os.path.expanduser(r["cwd"])) for r in config.roles().values() if r.get("cwd")}
-    return [p for p in listed[1:] if os.path.realpath(p) in wanted]
+    return [p for p in scope.worktrees(repo)[1:] if os.path.realpath(p) in wanted]
 
 
 def unpushed(repo):

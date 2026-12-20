@@ -17,6 +17,26 @@ def git(repo, *args, check=True):
     return r.stdout
 
 
+def worktrees(repo):
+    """worktree 경로들 — 첫 줄이 본 트리."""
+    return [x[9:] for x in git(repo, "worktree", "list", "--porcelain").splitlines() if x.startswith("worktree ")]
+
+
+def read_blobs(repo, sha, names):
+    """{이름: 글} — git 한 번으로."""
+    got = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"], capture_output=True,
+                         input="".join(f"{sha}:{n}\n" for n in names).encode(), check=True).stdout
+    out, at = {}, 0
+    for name in names:
+        end = got.index(b"\n", at)
+        head, at = got[at:end].split(), end + 1
+        if head[-1] == b"missing":
+            continue
+        size = int(head[-1])
+        out[name], at = got[at:at + size].decode("utf-8", "replace"), at + size + 1
+    return out
+
+
 def files_at(repo, sha):
     return git(repo, "ls-tree", "-r", "--name-only", sha).splitlines()
 
@@ -55,13 +75,11 @@ def touched_tests(repo, base, sha, config):
     changed = set(git(repo, "diff", "--name-only", base, sha).splitlines())
     known = set(files_at(repo, sha))
     patterns = [re.compile(p) for p in config["imports"] or IMPORTS]
-    users, texts = {}, {}
-    for f in known:
-        if not f.endswith((".py", ".js", ".ts", ".mjs", ".cjs", ".sh")):
-            continue
-        texts[f] = git(repo, "show", f"{sha}:{f}", check=False)
+    users = {}
+    texts = read_blobs(repo, sha, sorted(f for f in known if f.endswith((".py", ".js", ".ts", ".mjs", ".cjs", ".sh"))))
+    for f, body in texts.items():
         for pattern in patterns:
-            for ref in pattern.findall(texts[f]):
+            for ref in pattern.findall(body):
                 if target := _resolve(ref, f, known):
                     users.setdefault(target, set()).add(f)
     seen, queue = set(changed), list(changed)

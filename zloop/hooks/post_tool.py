@@ -1,6 +1,5 @@
 """PostToolUse: 명령에 번호(cmd#)와 종료값을 붙이고, push 가 원격에 닿았는지 봄."""
 import re
-import subprocess
 from datetime import datetime, timedelta
 
 from ..core import worklog

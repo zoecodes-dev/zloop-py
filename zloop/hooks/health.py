@@ -5,7 +5,7 @@ import os
 import re
 from pathlib import Path
 
-from ..core import config
+from ..core import paths
 from . import common
 
 TEMPLATES = Path(__file__).parent.parent / "templates"
@@ -13,7 +13,7 @@ TEMPLATES = Path(__file__).parent.parent / "templates"
 
 def check(settings=None, githooks=None, hooks_path=None):
     """고칠 것. 없으면 ''."""
-    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    claude = paths.claude_home()
     settings = settings or claude / "settings.json"
     githooks = githooks or Path.home() / ".git-hooks"
     if hooks_path is None:

@@ -1,5 +1,4 @@
 """Stop: 근거 없는 완료·원인 없는 단정·영어 답·할 일 두고 멈춤을 되돌림."""
-import os
 import re
 
 from ..core import config, worklog

@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from zloop.core import paths, worklog
+from zloop.core import worklog
 from zloop.hooks import entry
 from zloop.session import roles
 

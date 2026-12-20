@@ -8,14 +8,6 @@ NEED = ["끝 조건", "왜", "목표 · 안 할 것 · 실패로 칠 것", "제�
         "값 출처 사슬", "층 사다리", "선례", "고른 방법", "바꿀 곳", "짓기 전 검토", "검증"]
 
 
-def sections(md):
-    out = {}
-    for part in re.split(r"(?m)^## ", md)[1:]:
-        head, _, body = part.partition("\n")
-        out[head.strip()] = body
-    return out
-
-
 def filled(body):
     """틀의 (안내) 줄·빈 표 머리·「없음」 홑줄만 있으면 빈 절."""
     lines = [re.sub(r"^[-*]\s*", "", x.strip()) for x in str(body or "").split("\n")]
@@ -23,7 +15,7 @@ def filled(body):
 
 
 def problems(md, path, repo=None, ref="HEAD"):
-    parts = sections(md)
+    parts = impact_table.sections(md)
     out = [f"「{h}」 절이 비었음" for h in NEED if not filled(parts.get(h))]
     alternatives = [a for a in re.split(r"(?m)^### ", parts.get("대안", ""))[1:] if filled(a.partition("\n")[2])]
     if len(alternatives) < 2:

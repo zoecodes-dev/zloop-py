@@ -17,9 +17,9 @@ def plan(repo, remote, base, only=None):
         tip = scope.git(repo, "rev-parse", f"{remote}/{branch}").strip()
         if scope.git(repo, "rev-list", "--count", f"{main}..{tip}").strip() == "0":
             continue
-        tree = scope.git(repo, "merge-tree", "--write-tree", sha, tip, check=False).split("\n")[0]
-        clean = subprocess.run(["git", "-C", repo, "merge-tree", "--write-tree", sha, tip], capture_output=True).returncode == 0
-        if not clean:
+        merged = subprocess.run(["git", "-C", repo, "merge-tree", "--write-tree", sha, tip], capture_output=True, text=True)
+        tree = merged.stdout.split("\n")[0]
+        if merged.returncode:
             outside.append({"branch": branch, "tip": tip})
             continue
         sha = scope.git(repo, "-c", "user.name=zloop", "-c", "user.email=zloop@localhost", "commit-tree", tree,

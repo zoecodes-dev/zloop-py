@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..core import config, worklog
+from ..ledger import memory_mark
 from ..orders import orders
 
 DAYS, HAND_DAYS, HAND_KEEP, MAX_MOVE = 14, 7, 2, 1000
@@ -134,7 +135,6 @@ def _held_text(places):
     """열린 지시·기억·지금.md — 여기 이름이 나오는 파일은 안 옮김."""
     texts = [repr([o for o in orders.state() if o["open"]])]
     files = [Path(places["sangsi"]).expanduser() / "지금.md"] if places.get("sangsi") else []
-    from ..ledger import memory_mark
     try:
         files += sorted(Path(memory_mark.folder()).glob("*.md"))
     except ValueError:

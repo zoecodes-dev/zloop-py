@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from ..core import config as settings, paths
+from ..channel import send
 
 
 STATE_VERSION = 1
@@ -437,10 +437,7 @@ TEMPLATES = Path(__file__).parent.parent / "templates" / "review"
 
 
 def channel_dir() -> Path:
-    channels = settings.places().get("channels")
-    if not channels:
-        raise ValueError(f"채널 자리가 없음 — {paths.places_file()} 의 channels")
-    return Path(channels).expanduser() / "codex"
+    return send.root() / "codex"
 
 
 def events_path(channel: Path | None = None) -> Path:

@@ -17,8 +17,7 @@ def scratch_roots():
 
 
 def worktrees(repo):
-    listed = [line[9:] for line in scope.git(repo, "worktree", "list", "--porcelain").splitlines() if line.startswith("worktree ")]
-    return [Path(p).resolve() for p in listed]
+    return [Path(p).resolve() for p in scope.worktrees(repo)]
 
 
 def _scratch_of(path, roots):

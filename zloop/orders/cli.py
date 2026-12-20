@@ -1,6 +1,4 @@
 """`zloop order <명령>`."""
-from datetime import datetime, timedelta, timezone
-
 from ..maint import order_audit
 from . import daily, orders
 
@@ -68,8 +66,7 @@ def run_slips(a):
 
 
 def run_said(a):
-    since = datetime.now(timezone.utc) - timedelta(days=a.days)
-    for i, u in enumerate(order_audit.utterances(since), 1):
+    for i, u in enumerate(order_audit.utterances(a.days * 24), 1):
         one = " ".join(u["text"].split())
         print(f"L{i} [{u['sid']}] {one}")
 

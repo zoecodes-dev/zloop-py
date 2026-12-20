@@ -45,9 +45,15 @@ def render(rows, ids, ref):
     return out
 
 
+def sections(md):
+    """{## 제목: 본문}."""
+    parts = (p.partition("\n") for p in re.split(r"(?m)^## ", md)[1:])
+    return {head.strip(): body for head, _, body in parts}
+
+
 def check(md, repo=None, ref="HEAD"):
     """「영향 범위」 절의 처리 칸. repo 를 주면 다시 뽑아 빠진 파일도 봄."""
-    body = re.split(r"(?m)^## ", md.split("## 영향 범위\n", 1)[-1])[0]
+    body = sections(md).get("영향 범위", md)
     head = re.search(r"(?m)^식별자\s*[:：]\s*(.+)$", body)
     if not head:
         return ["영향 범위 — 「식별자:」 줄 없음"]

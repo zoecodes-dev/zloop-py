@@ -2,7 +2,7 @@
 import shutil
 from pathlib import Path
 
-from ..core import config, paths, worklog
+from ..core import config, paths
 from ..ledger import memory_mark
 from ..orders import orders
 from ..pc import sync_copies

@@ -12,9 +12,10 @@ VERIFY_TOOLS = "Read,Grep,Glob,Bash(git log:*),Bash(git show:*),Bash(git grep:*)
 MAX_VERIFY = 20
 
 
-def utterances(since):
-    """사람이 직접 친 말만(훅·알림이 넣은 것은 뺌)."""
-    root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude", "projects")
+def utterances(hours):
+    """지난 hours 시간에 사람이 직접 친 말만(훅·알림이 넣은 것은 뺌)."""
+    since = datetime.now(timezone.utc) - timedelta(hours=hours)
+    root = paths.claude_home() / "projects"
     out = []
     for path in root.glob("*/*.jsonl"):
         if path.stat().st_mtime < since.timestamp():
@@ -80,9 +81,8 @@ def run(ask=None, repo=None, hours=24, dry=False):
     places = config.places()
     repo = repo or os.path.expanduser(places.get("repo") or str(Path.home()))
     ask = ask or _ask(repo)
-    since = datetime.now(timezone.utc) - timedelta(hours=hours)
     found = [o for o in orders.state() if o["status"] != "dropped"]
-    utter = utterances(since)
+    utter = utterances(hours)
     out = {"utter": len(utter), "added": [], "checked": [], "errors": []}
     if utter:
         try:

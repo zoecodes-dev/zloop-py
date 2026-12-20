@@ -26,7 +26,7 @@ def missing_hashes(text, cwd):
     repos = [r for r in (cwd, common.places_path("main"), os.environ.get("ZLOOP_HASH_REPO")) if r]
     left = [h for h in found if not any(common.git(r, "cat-file", "-e", h) is not None for r in repos)]
     if left:
-        projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+        projects = paths.claude_home() / "projects"
         sessions = [p.name for p in projects.glob("*/*.jsonl")]
         left = [h for h in left if not any(s.startswith(h) for s in sessions)]
     return left

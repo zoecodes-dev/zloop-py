@@ -7,6 +7,10 @@ def base():
     return Path.home() / ".zloop"
 
 
+def claude_home():
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+
+
 def places_file():
     return Path(os.environ.get("ZLOOP_PLACES") or base() / "places.toml")
 

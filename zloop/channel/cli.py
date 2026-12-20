@@ -1,5 +1,4 @@
 """`zloop channel <명령>`."""
-import re
 import sys
 
 from . import archive, send, watch, win

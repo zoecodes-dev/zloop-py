@@ -1,7 +1,7 @@
 """SubagentStart: 개발용 서브에이전트에 문체·규칙을 넣고 기록."""
 import re
 
-from ..core import config, worklog
+from ..core import config
 from . import common, session_start
 
 
