@@ -7,7 +7,7 @@ from ..core import paths
 
 DEFAULTS = {"tests": [], "run": [], "never": [], "solo": [], "nocache": [], "env": {}, "link": ["node_modules", ".venv"],
             "copy": [], "imports": [], "jobs": 2, "budget": 540, "timeout": 900,
-            "fail_pattern": r"(?m)^\s*(?:✖|FAILED|not ok \d+ -?)\s*(?!failing tests:)(.+?)(?:\s*\([\d.]+m?s\))?\s*$"}
+            "fail_pattern": r"(?m)^\s*(?:✖|FAILED|not ok \d+ -?)\s+(?!\s|failing tests:)(.+?)(?:\s*\([\d.]+m?s\))?\s*$"}
 
 
 def load(repo, path=None):

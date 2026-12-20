@@ -121,3 +121,9 @@ def test_merge_bundle_chains_topic_branches_and_drops_conflicts(repo, tmp_path):
     assert [x["branch"] for x in made["in"]] == ["feat/3-c", "fix/1-a"]
     assert [x["branch"] for x in made["out"]] == ["fix/2-b"]
     assert git(repo, "show", f"{made['sha']}:other.py") == "x = 2"
+
+
+def test_node_summary_heading_is_not_a_test_name(repo):
+    body = "print('✖ failing tests:\\n\\n✖ red one (0.47ms)')\nraise SystemExit(1)\n"
+    commit(repo, **{"test_node.py": body})
+    assert run(repo, files=["test_node.py"])["results"][0]["fails"] == ["red one"]
