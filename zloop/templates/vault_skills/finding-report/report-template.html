@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문서 제목</title>
+<!--DOC-CSS:report-->
+</head>
+<body>
+<section class="doc">
+
+<header class="dhead">
+  <p class="eyebrow">문서 갈래</p>
+  <h1>문서 제목</h1>
+  <p class="meta">작성 기준 2026-00-00 · 대상 ○○ · 부가 정보</p>
+  <div class="legend">
+    <span>근거 등급</span>
+    <span><i class="grade real">실측</i> 산출·DB 를 실제로 열어 센 것</span>
+    <span><i class="grade struct">구조</i> 코드·픽스처로 확인, 실산출 재현 없음</span>
+    <span><i class="grade infer">추론</i> 다른 사례에서 미루어 본 것</span>
+    <span><i class="grade none">미확인</i> 못 찾은 것</span>
+  </div>
+</header>
+
+<nav class="chips" aria-label="절 바로가기">
+  <a href="#board">상태 보드</a>
+  <a href="#values">큰 값</a>
+  <a href="#flow">흐름</a>
+  <a href="#roots">뿌리</a>
+  <a href="#items">항목 N</a>
+  <a href="#not-defects">결함 아님</a>
+  <a href="#cautions">고칠 때 볼 것</a>
+  <a href="#ask">요청</a>
+  <a href="#appendix">부록</a>
+</nav>
+
+<article class="body">
+<p class="sub-lead">이 문서가 무엇인지 · 결론 한두 문장.</p>
+
+<!-- 상태 보드 — 항목 하나 = a.brow 한 줄. 영향별 칸: .lane.block(진한 남색) · .lane.cost(연한 남색) · .lane(회색) -->
+<h2 id="board">상태 보드 — 무엇이 남았나</h2>
+<div class="board">
+  <div class="lane block">
+    <p class="lh"><span class="n">1</span><b>산출이 멈추거나 틀어짐</b><span>칸 설명 한 줄</span></p>
+    <a class="brow" href="#x-1"><span class="id">X-1</span><span class="t">항목 제목</span><span class="x">무엇이 깨지나 한 줄</span><span class="tags"><i class="fix">참고 수리</i><i class="grade real">실측</i></span></a>
+  </div>
+  <div class="lane cost">
+    <p class="lh"><span class="n">1</span><b>비용만 듦</b><span>결과 산출에는 영향 없음</span></p>
+    <a class="brow" href="#x-2"><span class="id">X-2</span><span class="t">항목 제목</span><span class="x">무엇이 깨지나 한 줄</span><span class="tags"><i class="fix no">수리 없음</i><i class="grade struct">구조</i></span></a>
+  </div>
+  <!-- 줄로 펼칠 필요 없는 항목이 많은 칸(일치·정상·결함 아님)은 a.brow 대신 div.lrest 칩. 칸 색은 .ok(회색) · .info(남색) · 없음(회색) -->
+  <div class="lane ok">
+    <p class="lh"><span class="n">2</span><b>결함 아님</b><span>살펴봤으나 고칠 것 없음</span></p>
+    <div class="lrest"><a href="#t01">항목 이름 <small>12</small></a><a href="#t02">항목 이름 <small>3</small></a></div>
+  </div>
+</div>
+
+<!-- 큰 값 — 값이 크게 움직이는 것만, 셋 안쪽. 없으면 이 절을 뺀다. 막대 폭 = 큰 쪽을 100% 로 잡은 비율. 틀린 값 .b.warn 진한 남색 · 바른 값 회색 -->
+<h2 id="values">큰 값 — 지금과 바르게 셌을 때</h2>
+<div class="cmp">
+  <span class="lbl">지표 이름<small>지금 산출</small></span>
+  <div class="b warn"><i style="width:100%"></i><span class="v">273.5%</span></div>
+  <span class="lbl">지표 이름<small>바르게 셌을 때</small></span>
+  <div class="b"><i style="width:19%"></i><span class="v">51.6%</span></div>
+</div>
+
+<!-- 흐름 띠 — 순서가 있는 경우만(막힌 순서·단계 진행). 없으면 이 절을 뺀다. 끝난 단계는 li.ok -->
+<h2 id="flow">흐름 — 막힌 순서</h2>
+<ol class="tl">
+  <li><span class="when"><b>09-28</b>부가 정보</span><span class="dot"></span>
+    <div class="what"><p class="stop"><i class="stg">06단계</i>무엇이 일어났나</p>
+    <dl><dt>원인</dt><dd>한 줄</dd><dt>한 일</dt><dd>한 줄 <span class="ids"><a href="#x-1">X-1</a></span></dd></dl></div></li>
+  <li class="ok"><span class="when"><b>09-29</b>부가 정보</span><span class="dot"></span>
+    <div class="what"><p class="stop"><i class="stg">완주</i>결과</p></div></li>
+</ol>
+
+<!-- 뿌리 — 같은 뿌리 항목 묶음. 항목이 셋 이하면 이 절을 뺀다 -->
+<h2 id="roots">뿌리 — 같은 뿌리면 같이 고침</h2>
+<div class="roots">
+  <div class="root"><p class="rt">㉠ 뿌리 이름<span class="ids"><a href="#x-1">X-1</a></span></p><p>한두 문장.</p></div>
+  <div class="root"><p class="rt">㉡ 뿌리 이름<span class="ids"><a href="#x-2">X-2</a></span></p><p>한두 문장.</p></div>
+</div>
+
+<!-- 항목 카드 — 겉면 = 판정 + 넷. 근거는 details.ev 안에 접음.
+     딱지가 띠 색을 정한다: .st.bad 산출 깨짐(진한 남색) · .st.wait 조치 대기(연한 남색) · .st.ok 반영·등재(회색) · .st.done 끝남·일치(회색) · .st 잠복·중립(회색) -->
+<h2 id="items">항목 N</h2>
+
+<details class="item" id="x-1" open><summary><b>X-1</b> 항목 제목 <span class="st bad">상태</span></summary>
+<p class="verdict">독자가 알아야 할 판정 한 줄</p>
+<dl class="kv">
+<dt>무엇</dt><dd>쉬운 말 한 줄<br>둘째 줄</dd>
+<dt>위치</dt><dd>담당자 문서 = 파일:줄 + 코드 몇 줄 · 팀보고 = 단계·게이트 이름까지</dd>
+<dt>깨지는 것</dt><dd>최종 산출이 어떻게 되나 · 숫자는 <b>28</b></dd>
+<dt>지금 상태</dt><dd>고쳐졌나 · 어디에 반영됐나</dd>
+</dl>
+<details class="ev"><summary>근거 · 참고 수리 · 대조 <i class="grade real">실측</i></summary>
+<dl class="kv">
+<dt>확인</dt><dd>센 값 · 재현 결과 <i class="grade real">실측</i></dd>
+<dt>못 정한 것</dt><dd>확인 못 한 것은 지우지 않고 여기에 <i class="grade none">미확인</i></dd>
+</dl></details>
+</details>
+
+<details class="item" id="x-2" open><summary><b>X-2</b> 항목 제목 <span class="st wait">상태</span></summary>
+<p class="verdict">판정 한 줄</p>
+<dl class="kv">
+<dt>무엇</dt><dd>…</dd>
+<dt>위치</dt><dd>…</dd>
+<dt>깨지는 것</dt><dd>…</dd>
+<dt>지금 상태</dt><dd>…</dd>
+</dl>
+<details class="ev"><summary>근거 <i class="grade struct">구조</i></summary>
+<dl class="kv"><dt>확인</dt><dd>…</dd></dl></details>
+</details>
+
+<!-- 결함 아님 — 보드 .lrest 칩이 tr id 로 건너온다. 건너오면 그 행이 옅은 남색으로 강조된다 -->
+<h2 id="not-defects">결함 아님</h2>
+<div class="tw"><table>
+<thead><tr><th>항목</th><th>왜 결함이 아닌가</th><th class="num">건수</th></tr></thead>
+<tbody>
+<tr id="t01"><td>항목 이름</td><td>한 줄</td><td class="num">12</td></tr>
+<tr id="t02"><td>항목 이름</td><td>한 줄</td><td class="num">3</td></tr>
+</tbody></table></div>
+
+<h2 id="cautions">고칠 때 꼭 볼 것</h2>
+<ol>
+<li><b>요점 한 문장.</b> 이유와 하지 말아야 할 것.</li>
+</ol>
+
+<h2 id="ask">요청</h2>
+<h3 class="ask">요청</h3>
+<ol>
+<li>상대가 해 줄 수 있는 것만.</li>
+</ol>
+
+<!-- 부록 — 고칠 사람만 펼치는 덩이. 조사 범위·명령·스크립트·산출 근거 표 -->
+<h2 id="appendix">부록</h2>
+<details class="apx"><summary>A. 부록 제목 <small>짧은 설명</small></summary><div class="in">
+<p>본문.</p>
+<pre><code>고정폭 명령·스크립트</code></pre>
+<p class="note">곁들이는 단서·주의.</p>
+</div></details>
+
+</article>
+</section>
+<script>
+/* 목차 — 지금 읽는 절을 왼쪽 목차에 표시(a.on). 인쇄할 때는 접힌 카드·근거·부록을 모두 펼친다. */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.chips a[href^="#"]'));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function () {
+      var cur = null;
+      heads.forEach(function (h) { if (h && h.getBoundingClientRect().top < window.innerHeight * 0.35) cur = h.id; });
+      links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + cur); });
+    }, { rootMargin: '0px 0px -60% 0px' });
+    heads.forEach(function (h) { if (h) io.observe(h); });
+  }
+  var closed = [];
+  window.addEventListener('beforeprint', function () {
+    closed = Array.prototype.filter.call(document.querySelectorAll('details:not([open])'), function (d) { d.open = true; return true; });
+  });
+  window.addEventListener('afterprint', function () { closed.forEach(function (d) { d.open = false; }); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+/* ===== 덱 CSS 원본 — 이 파일이 원본, 산출물에 값을 직접 적지 않는다 =====
+
+   판형 1280×720px = 13.333×7.5in @96dpi. pptx 16:9 와 같은 판이다.
+   화면에서는 deck.js 가 뷰포트에 맞춰 통째로 축소한다(--k). 인쇄하면 축소 없이
+   한 장에 슬라이드 하나가 그대로 들어간다.
+
+   색은 260818 교육자료 덱에서 뽑은 네이비 계열이다. 볼트 문서 CSS(doc-base.css,
+   teal/cream)와 별개 언어다 — 문서 쪽을 고쳐도 여기는 안 바뀐다.
+
+   조립: python "<js-flow-viz>/build_doc.py" "<산출.html>"
+   자리표 두 개를 남긴다 — DOC-CSS:deck 과 DOC-JS:deck (주석 형태).
+*/
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy: #1E3A5F;      /* 제목·표 헤더·구분 룰 */
+  --ink: #0F172A;       /* 다크 패널·표지 바닥 */
+  --ink-2: #1E293B;
+  --slate: #334155;     /* 본문 */
+  --muted: #64748B;     /* 보조 텍스트 */
+  --line: #E2E8F0;
+  --surface: #F8FAFC;
+  --paper: #FFFFFF;
+  --accent: #0369A1;    /* 수치 강조 — 제목 안 숫자, 화살표, after 값 */
+
+  /* 콜아웃 4종 — 의미가 정해져 있음. 장식으로 쓰지 않음.
+     def 정의·용어 / key 핵심·결론 / warn 주의·실패 / good 결과·정답 */
+  --def-bg: #FEF9C3;  --def-bd: #CA8A04;  --def-ink: #854D0E;
+  --key-bg: #E0F2FE;  --key-bd: #0284C7;  --key-ink: #075985;
+  --warn-bg: #FEF2F2; --warn-bd: #DC2626; --warn-ink: #991B1B;
+  --good-bg: #F0FDF4; --good-bd: #16A34A; --good-ink: #166534;
+}
+
+html, body {
+  height: 100%;
+  background: #0B1220;
+  font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  color: var(--slate);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, li, p, td, th, dt, dd { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
+
+/* ===== 판 ===== */
+
+.deck { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+.frame {
+  position: relative; height: 100dvh; overflow: hidden;
+  scroll-snap-align: center; scroll-snap-stop: always;
+}
+.slide {
+  position: absolute; left: 50%; top: 50%;
+  width: 1280px; height: 720px;
+  transform: translate(-50%, -50%) scale(var(--k, 1));
+  transform-origin: center center;
+  background: var(--paper); color: var(--slate);
+  padding: 48px 64px 56px;
+  display: flex; flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+
+/* ===== 슬라이드 머리 =====
+   키커가 분류를, 제목이 결론을 맡는다. 그래서 제목 밑 리드 문장이 필요 없다.
+   제목은 질문형("~란?")이 아니라 완결형("~로 해결, N배 개선")으로 쓴다. */
+
+.s-head { flex: 0 0 auto; border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 24px; }
+.s-head.plain { border-bottom: 0; padding-bottom: 0; }   /* 룰 없는 변형 — 매 장 같은 모양을 피할 때 */
+.s-kicker { font-size: 13px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: 9px; }
+.s-title { font-size: 36px; font-weight: 800; line-height: 1.28; letter-spacing: -.01em; color: var(--navy); }
+.s-title b, .s-title .n { color: var(--accent); }        /* 제목 안 수치 강조 */
+.s-title small { display: block; font-size: 18px; font-weight: 600; color: var(--muted); margin-top: 8px; letter-spacing: 0; }
+
+.s-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 20px; }
+.s-body.center { justify-content: center; }
+.s-body.mid { justify-content: center; align-items: center; text-align: center; }
+
+.s-foot {
+  position: absolute; left: 64px; right: 64px; bottom: 20px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 1px solid var(--line); padding-top: 9px;
+  font-size: 12px; color: var(--muted);
+}
+.s-foot .s-num { font-variant-numeric: tabular-nums; }
+
+/* ===== 표지 · 섹션 구분 ===== */
+
+.slide.cover, .slide.section {
+  background: linear-gradient(135deg, #14223B 0%, #192F4E 55%, #1E3A5F 100%);
+  color: #E2E8F0;
+  align-items: center; justify-content: center; text-align: center;
+}
+.slide.cover .s-foot, .slide.section .s-foot { border-top-color: rgba(226, 232, 240, .18); color: #94A3B8; }
+.cover-eyebrow { font-size: 14px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; color: #7DD3FC; margin-bottom: 22px; }
+.cover-title { font-size: 62px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: #FFFFFF; }
+.cover-sub { font-size: 21px; color: #94A3B8; margin-top: 20px; }
+.cover-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+.section-no { font-size: 14px; font-weight: 800; letter-spacing: .3em; color: #7DD3FC; margin-bottom: 18px; }
+.section-title { font-size: 46px; font-weight: 800; color: #FFFFFF; letter-spacing: -.01em; }
+.section-sub { font-size: 18px; color: #94A3B8; margin-top: 14px; }
+
+/* 본문을 통째로 어둡게 쓰는 변형 — 코드 한 장, 인용 한 장 */
+.slide.dark { background: var(--ink); color: #CBD5E1; }
+.slide.dark .s-head { border-bottom-color: #334155; }
+.slide.dark .s-title { color: #F1F5F9; }
+.slide.dark .s-foot { border-top-color: #334155; color: #64748B; }
+
+/* ===== 레이아웃 조각 =====
+   슬라이드 "유형"을 만들지 않는다. 아래 조각을 그때그때 조합한다. */
+
+/* 칸은 내용 높이에 맞춰 붙음. 세로로 늘려 색면을 키우고 싶으면 .eq 를 함께 줌. */
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+.split { display: grid; grid-template-columns: 6fr 4fr; gap: 26px; align-items: start; }
+.split.rev { grid-template-columns: 4fr 6fr; }
+.cols-2.eq, .cols-3.eq, .split.eq { align-items: stretch; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.fill { flex: 1 1 auto; min-height: 0; }
+.pad { padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; }
+.pad.tint { background: var(--surface); }
+
+/* ===== 콜아웃 ===== */
+
+.callout {
+  border-left: 6px solid var(--c-bd); background: var(--c-bg);
+  border-radius: 0 8px 8px 0; padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.callout .lb { font-size: 14px; font-weight: 800; color: var(--c-ink); display: flex; align-items: center; gap: 7px; }
+.callout p, .callout li { font-size: 17px; line-height: 1.62; color: var(--ink-2); }
+.callout b { color: var(--c-ink); }
+.callout.def  { --c-bg: var(--def-bg);  --c-bd: var(--def-bd);  --c-ink: var(--def-ink); }
+.callout.key  { --c-bg: var(--key-bg);  --c-bd: var(--key-bd);  --c-ink: var(--key-ink); }
+.callout.warn { --c-bg: var(--warn-bg); --c-bd: var(--warn-bd); --c-ink: var(--warn-ink); }
+.callout.good { --c-bg: var(--good-bg); --c-bd: var(--good-bd); --c-ink: var(--good-ink); }
+
+/* ===== 본문 요소 ===== */
+
+h3 { font-size: 21px; font-weight: 800; color: var(--navy); }
+.slide.dark h3 { color: #E2E8F0; }
+p { font-size: 18px; line-height: 1.68; }
+.lede { font-size: 19px; color: var(--ink-2); }
+.dim { color: var(--muted); }
+.hl { color: var(--accent); font-weight: 800; }
+
+.list { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+.list li { font-size: 18px; line-height: 1.6; padding-left: 21px; position: relative; }
+.list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+.list .sub { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 7px; padding-left: 4px; }
+.list .sub li { font-size: 15px; color: var(--muted); padding-left: 16px; }
+.list .sub li::before { width: 5px; height: 5px; border-radius: 50%; background: var(--line); top: .68em; }
+
+/* ===== 표 ===== */
+
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th { background: var(--navy); color: #FFFFFF; text-align: left; font-weight: 700; font-size: 14px; padding: 11px 14px; white-space: nowrap; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+tbody tr:nth-child(odd) td { background: var(--surface); }
+td:first-child { font-weight: 700; color: var(--navy); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.plain td:first-child { font-weight: 400; color: inherit; }
+
+/* ===== 다크 패널 · 코드 ===== */
+
+.panel {
+  background: var(--ink); color: #E2E8F0; border-radius: 8px; padding: 18px 22px;
+  font-family: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px; line-height: 1.62; white-space: pre-wrap; overflow: hidden;
+}
+.panel.sans { font-family: inherit; font-size: 17px; line-height: 1.68; white-space: normal; }
+.panel .c { color: #7C93A8; }   /* 주석 */
+.panel .s { color: #8FC7B8; }   /* 문자열 */
+.panel .k { color: #E8C888; }   /* 키워드 */
+code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: .9em; background: var(--surface); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: var(--navy); }
+
+/* ===== 수치 ===== */
+
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.metric { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.metric .k { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.metric .v { font-size: 34px; font-weight: 800; color: var(--navy); line-height: 1.12; font-variant-numeric: tabular-nums; }
+.metric .d { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+.bignum { font-size: 78px; font-weight: 800; color: var(--navy); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.bignum small { font-size: 26px; font-weight: 700; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+
+.ba { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.ba .before { font-size: 26px; color: var(--muted); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+.ba .to { font-size: 22px; color: var(--accent); }
+.ba .after { font-size: 46px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* ===== 칩 · 배지 ===== */
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 6px 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--navy); white-space: nowrap; }
+.chip.solid { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+.slide.cover .chip, .slide.section .chip { background: rgba(226, 232, 240, .12); border-color: rgba(226, 232, 240, .28); color: #E2E8F0; }
+
+/* 상태 — 색만으로 전하지 않음. 심볼과 라벨을 함께 씀. */
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 6px; border: 1px solid; white-space: nowrap; }
+.badge.done    { color: var(--good-ink); background: var(--good-bg); border-color: #BBF7D0; }
+.badge.partial { color: var(--def-ink);  background: var(--def-bg);  border-color: #FDE68A; }
+.badge.open    { color: var(--warn-ink); background: var(--warn-bg); border-color: #FECACA; }
+
+.commit { display: inline-block; font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 3px 9px; border-radius: 5px; }
+
+/* ===== 흐름 ===== */
+
+.flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.flow .step { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 11px 17px; font-size: 16px; font-weight: 700; color: var(--navy); }
+.flow .step.on { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+.flow .to { color: var(--accent); font-size: 18px; font-weight: 700; }
+
+/* ===== 막대 =====
+   같은 단위 값을 여럿 견줄 때. 너비는 손으로 넣는다 — 가장 큰 값이 100%.
+   .bar.dim 은 견줌 대상(이전 값). 값 라벨을 반드시 함께 적는다. */
+
+.bars { display: flex; flex-direction: column; gap: 12px; }
+.bar { display: grid; grid-template-columns: minmax(96px, max-content) 1fr minmax(64px, max-content); align-items: center; gap: 14px; }
+.bar .lb { font-size: 16px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.bar .track { height: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.bar .track > span { display: block; height: 100%; background: var(--accent); }
+.bar .val { font-size: 17px; font-weight: 800; color: var(--navy); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar.dim .lb, .bar.dim .val { color: var(--muted); }
+.bar.dim .track > span { background: #94A3B8; }
+
+/* ===== 포함 관계 =====
+   바깥이 안을 품는 구조. .lv 를 겹쳐 넣는다. 3~4겹까지만 — 더 깊으면 안 읽힌다. */
+
+.nest .lv {
+  border: 2px solid var(--key-bd); border-radius: 10px;
+  background: rgba(224, 242, 254, .35);
+  padding: 13px 15px; text-align: center;
+}
+.nest .lv .cap { display: block; font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 11px; }
+.nest .lv .lv { margin-bottom: 0; }
+.nest > .lv > .cap { font-size: 17px; }
+
+/* ===== 발표자 노트 =====
+   레퍼런스에서 슬라이드 하단에 이탤릭으로 붙던 각주를 여기로 뺀다.
+   화면에서는 n 키로만 보이고, 인쇄에는 절대 안 나온다. */
+
+.notes { display: none; }
+.deck.show-notes .notes {
+  display: block; margin-top: auto; padding-top: 12px;
+  border-top: 1px dashed var(--line); font-size: 14px; line-height: 1.6; color: var(--muted);
+}
+
+/* ===== 채움률 표시 =====
+   deck.js 가 본문 높이를 재서 붙인다. 글을 줄이라는 신호지 자동으로 줄여주지 않는다.
+   자동 축소를 넣지 않는 것은 의도다 — 크기가 제멋대로 흔들리면 판이 무너진다. */
+
+.slide[data-fit] { outline-offset: -3px; }
+.slide[data-fit="tight"] { outline: 2px solid #F59E0B; }
+.slide[data-fit="over"]  { outline: 3px solid #DC2626; }
+.slide[data-fit]::after {
+  position: absolute; right: 0; top: 0; z-index: 5;
+  font-size: 13px; font-weight: 800; color: #FFFFFF;
+  padding: 5px 12px; border-radius: 0 0 0 8px;
+}
+.slide[data-fit="tight"]::after { content: "빠듯"; background: #F59E0B; }
+.slide[data-fit="over"]::after  { content: "⚠ 넘침"; background: #DC2626; }
+
+/* ===== 화면 전용 조작부 ===== */
+
+.deck-hud {
+  position: fixed; right: 18px; bottom: 16px; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: #94A3B8;
+  background: rgba(15, 23, 42, .82); border: 1px solid #334155;
+  border-radius: 999px; padding: 7px 14px; backdrop-filter: blur(4px);
+}
+.deck-hud .num { color: #E2E8F0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.deck-hud .keys { color: #64748B; }
+.deck-hud button { font: inherit; color: #94A3B8; background: none; border: 0; cursor: pointer; padding: 0 2px; }
+.deck-hud button:hover { color: #E2E8F0; }
+
+/* ===== 인쇄 — Ctrl+P 하면 한 장에 슬라이드 하나 ===== */
+
+@page { size: 13.333in 7.5in; margin: 0; }
+
+@media print {
+  html, body { height: auto; background: #FFFFFF; }
+  .deck { height: auto; overflow: visible; scroll-snap-type: none; }
+  .frame {
+    height: 720px; width: 1280px; overflow: hidden;
+    break-after: page; page-break-after: always;
+  }
+  .frame:last-child { break-after: auto; page-break-after: auto; }
+  .slide {
+    position: static; transform: none; box-shadow: none;
+    outline: 0 !important;
+  }
+  .slide[data-fit]::after { display: none; }
+  .notes, .deck-hud { display: none !important; }
+  .slide.cover, .slide.section, .slide.dark, th, .panel, .callout, .chip.solid, .badge, .flow .step.on {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
+
+/* ===== 읽기 모드 (.show-notes) =====
+   설명 띠(.notes)를 긴 글로 쓰는 덱은 판 높이(720px 고정)를 넘친다.
+   n 키(또는 시작 스크립트)로 show-notes 가 켜지면 스냅·고정판을 풀고
+   문서처럼 아래로 흐르게 한다. 끄면 발표용 고정판으로 돌아온다. */
+.deck.show-notes { scroll-snap-type: none; }
+.deck.show-notes .frame { height: auto; min-height: 0; overflow: visible; scroll-snap-align: none; }
+.deck.show-notes .slide {
+  position: static; transform: none; margin: 28px auto;
+  height: auto; min-height: 720px;
+}

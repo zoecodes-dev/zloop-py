@@ -1,0 +1,289 @@
+/* ===== 기준 CSS — 이 파일이 원본, 그대로 복사해서 쓰고 임의로 값 바꾸지 않는다 =====
+   2026-09-09 재설계: teal/cream → 한색 잉크·청록 액센트, Serif 제목 은퇴(IBM Plex Sans KR
+   무게 대비), 크림 콜아웃 → 슬레이트 판(경고만 앰버), 다크 모드 신설.
+   클래스 계약은 종전과 동일 — 셀렉터를 지우거나 이름을 바꾸지 않았다.
+   2026-10-01: 주석에만 있고 실제로는 빠져 있던 웹폰트 @import 를 넣음 ·
+   본문 링크 색(브라우저 기본 파랑이 다크에서 안 보이던 것) · 콜아웃 라벨 대문자 변환 해제. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --paper: #FBFCFC;
+  --panel: #F5F8F9;
+  --ink: #101A20;
+  --ink-soft: #1F2A31;
+  --teal: #0C6577;          /* 액센트 — 이름은 관례상 유지 */
+  --teal-soft: #3D8494;
+  --tint: #EBF3F5;
+  --gray: #64737B;
+  --line: #D9E2E5;
+  --line-soft: #E8EEF0;
+  --callout-bg: #F3F7F8;
+  --callout-line: #CFDDE0;
+  --callout-ink: #44616B;
+  --alert-bg: #FCF4DF;
+  --alert-line: #E2CA92;
+  --alert-ink: #7A5E1E;
+  --retired: #9AA7AC;
+  --code-bg: #0F1619;
+  --code-ink: #D9E5E7;
+  --shadow: 0 1px 3px rgba(16, 26, 32, .07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12181B;
+    --panel: #171F23;
+    --ink: #E6ECEE;
+    --ink-soft: #D3DCDF;
+    --teal: #5BBECC;
+    --teal-soft: #3F8E9C;
+    --tint: #17262B;
+    --gray: #93A2A9;
+    --line: #28343A;
+    --line-soft: #202B30;
+    --callout-bg: #172023;
+    --callout-line: #2E4047;
+    --callout-ink: #9EC0C9;
+    --alert-bg: #292213;
+    --alert-line: #5E4E24;
+    --alert-ink: #D9BC72;
+    --retired: #5F6E75;
+    --code-bg: #0B1114;
+    --code-ink: #C9D8DB;
+    --shadow: none;
+  }
+}
+
+/* 웹폰트(2026-09-09) — 미설치 환경에서 기본 글꼴로 떨어지던 것을 해소.
+   오프라인에서는 아래 시스템 대체 순서로 자연히 내려간다. */
+
+html {
+  font-family: "IBM Plex Sans KR", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.76;
+  background: var(--paper);
+}
+body { background: var(--paper); color: var(--ink-soft); }
+
+.page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px clamp(20px, 5vw, 48px) 90px;
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 560px) { .page { padding: 28px 18px 64px; } }
+
+.body-text, h1, h2, h3, h4, li, p, td, th, dt, dd {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+.body-text, li, p, td, th, dt, dd, h3, h4 {
+  text-wrap: pretty;
+}
+
+/* 마스트헤드 */
+.masthead { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 36px; position: relative; }
+.masthead::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 64px; height: 2px; background: var(--teal); }
+.eyebrow { font-size: 0.7rem; letter-spacing: 0.24em; color: var(--teal); font-weight: 700; text-transform: uppercase; }
+.doc-title { font-size: clamp(1.65rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: -0.022em; line-height: 1.3; color: var(--ink); text-wrap: balance; }
+.doc-sub { font-size: 0.95rem; color: var(--gray); }
+.meta { display: flex; gap: 8px 24px; flex-wrap: wrap; font-size: 0.8rem; color: var(--gray); }
+.meta b { color: var(--ink-soft); font-weight: 600; }
+.topnav { font-size: 0.85rem; }
+.topnav a { color: var(--teal); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+.topnav a:hover { border-bottom-color: var(--teal); }
+
+/* 본문 링크 — 따로 정한 자리(.topnav 등)가 이걸 덮어쓴다 */
+a { color: var(--teal); text-decoration-color: var(--line); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+
+/* 섹션 */
+h2 { font-size: 1.32rem; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); margin-top: 46px; padding-top: 18px; border-top: 1px solid var(--line-soft); text-wrap: balance; }
+.masthead + h2 { border-top: 0; padding-top: 0; margin-top: 28px; }
+h3 { font-size: 1.02rem; font-weight: 700; color: var(--ink); margin-top: 44px; padding-top: 14px; position: relative; }
+h3::before { content: ""; position: absolute; top: 0; left: 0; width: 22px; height: 2px; background: var(--teal); border-radius: 1px; }
+h2 + h3, h2 + .lede + h3 { margin-top: 22px; }
+.lede { font-size: 0.96rem; color: var(--ink-soft); margin-top: 10px; margin-bottom: 4px; }
+.hint { font-size: 0.85rem; color: var(--gray); margin-top: 4px; margin-bottom: 24px; text-align: center; }
+/* 절 머리의 길잡이 한 줄 — h2 바로 아래, 그림·표 앞에 둔다 */
+.block-intro { font-size: 0.92rem; color: var(--ink-soft); margin: 6px 0 14px; }
+
+/* 블록 */
+.block { display: flex; flex-direction: column; gap: 13px; margin-top: 26px; padding-top: 16px; border-top: 1px dashed var(--line); break-inside: avoid; page-break-inside: avoid; }
+.block h4 { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--teal); margin-top: 4px; }
+.block p { font-size: 0.95rem; color: var(--ink-soft); line-height: 1.76; }
+.hl { color: var(--ink); font-weight: 700; }
+
+/* 배지 */
+.tag { display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--paper); background: var(--teal); padding: 3px 9px; border-radius: 4px; white-space: nowrap; }
+.tag-alert { background: var(--alert-bg); color: var(--alert-ink); border: 1px solid var(--alert-line); }
+
+/* 콜아웃 — 의사결정 항목도 이걸 그대로 쓴다(§3 참고) */
+.callout { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 15px 18px; background: var(--callout-bg); border: 1px solid var(--callout-line); border-left: 3px solid var(--teal); border-radius: 8px; break-inside: avoid; page-break-inside: avoid; scroll-margin-top: 20px; transition: border-color .3s, box-shadow .3s; }
+.callout + .callout { margin-top: 20px; }
+.callout .label { font-size: 1.3rem; line-height: 1.45; font-weight: 700; color: var(--callout-ink); letter-spacing: 0.01em; }
+.callout p, .callout li { font-size: 0.9rem; line-height: 1.76; }
+.callout:target { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(12, 101, 119, .16); }
+
+/* 리스트 */
+.list-plain { display: flex; flex-direction: column; gap: 9px; list-style: none; margin-top: 8px; }
+.list-plain li { font-size: 0.95rem; padding-left: 15px; position: relative; line-height: 1.65; }
+.list-plain li::before { content: "–"; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+.list-plain .sub { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; padding-left: 15px; }
+.list-plain .sub li { font-size: 0.86rem; color: var(--gray); }
+.list-plain .sub li::before { content: "·"; }
+
+/* 절차 */
+.steps { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.step { display: flex; gap: 14px; padding: 15px 18px; background: var(--tint); border-radius: 8px; break-inside: avoid; page-break-inside: avoid; }
+.step .n { flex: 0 0 auto; font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace; font-weight: 700; color: var(--teal); font-size: 1.02rem; line-height: 1.4; }
+.step > div:last-child { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.step h4 { font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+.step .cmd { margin: 2px 0; }
+.step .list-plain li { font-size: 0.87rem; }
+@media (max-width: 480px) { .step { flex-direction: column; gap: 6px; } }
+
+/* 코드·명령 */
+code, .cmd, pre { font-family: "IBM Plex Mono", "Cascadia Mono", "Consolas", "JetBrains Mono", ui-monospace, "SF Mono", monospace; }
+code { font-size: 0.84rem; background: var(--tint); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+.cmd { display: block; font-size: 0.82rem; background: var(--code-bg); color: var(--code-ink); padding: 11px 14px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.6; max-width: 100%; overflow-x: auto; }
+.cmd .c { color: #7FA3AB; }
+pre.rule { font-family: inherit; font-size: 0.88rem; white-space: pre-wrap; word-break: keep-all; background: var(--callout-bg); border: 1px solid var(--callout-line); border-left: 3px solid var(--teal); padding: 14px 18px; border-radius: 8px; line-height: 1.65; color: var(--ink-soft); margin: 18px 0; }
+pre.diagram { font-size: 0.8rem; line-height: 1.55; background: var(--tint); border: 1px solid var(--line-soft); color: var(--ink-soft); padding: 18px; border-radius: 8px; overflow-x: auto; margin: 20px 0 18px; }
+pre.code { font-size: 0.82rem; background: var(--code-bg); color: var(--code-ink); padding: 14px 18px; border-radius: 8px; overflow-x: auto; line-height: 1.62; }
+pre code { background: none; padding: 0; color: inherit; }
+/* 표 칸 안의 code 는 접히게 둔다 — 파일 경로처럼 긴 토큰이 안 접히면 그 열이
+   폭을 독차지해 옆 칸이 두세 글자씩 끊겨 내려간다(실측: 3열 표에서 좌우 열 붕괴). */
+td code, th code { overflow-wrap: anywhere; word-break: break-word; }
+
+/* 전후 대조 칩 — 표로 만들기엔 과한 단발 수치를 문장에서 눈에 띄게 분리한다 */
+.delta { display: inline-flex; align-items: baseline; gap: 4px; font-family: "IBM Plex Mono", "Cascadia Mono", ui-monospace, monospace; font-size: 0.84rem; background: var(--tint); padding: 1px 8px; border-radius: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.delta .before { color: var(--gray); text-decoration: line-through; }
+.delta .after { color: var(--teal); font-weight: 700; }
+
+/* 신택스 하이라이팅 — highlightCode() 가 pre>code 안 텍스트를 토큰화해서 씌운다.
+   색은 명령블록(.cmd)의 다크 잉크 배경용 팔레트 — 기울임(italic)은 안 쓴다.
+   한글은 이탤릭 글리프가 없어 강제 기울임이 획을 깨뜨린다. */
+.tok-k { color: #E4C57E; font-weight: 700; }
+.tok-s { color: #8FB8B0; }
+.tok-n { color: #A9D8C4; }
+.tok-f { color: #E8F1F0; font-weight: 700; }
+.tok-c, pre.code .cm { color: #6E8C9C; }
+
+/* 표 */
+/* 표는 하나의 구획으로 — 본문보다 넓게 내보내되 옅은 판을 깔아 경계를 준다.
+   판이 없으면 넓어진 표가 본문에서 떨어져 떠 보인다. */
+.tablewrap {
+  overflow-x: auto; margin: 22px 0 10px;
+  break-inside: avoid; page-break-inside: avoid;
+  padding: 4px 18px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+}
+/* 표는 본문과 같은 폭으로 둔다 — 글·선·표가 같은 선에서 끝나야 눈이 편하다.
+   폭이 모자라면 .tablewrap 의 overflow-x 가 표 안에서만 가로 스크롤을 만든다. */
+/* 콜아웃·절차 안은 이미 판 안이라 겹쳐 두르지 않는다. */
+.callout .tablewrap, .step .tablewrap {
+  width: 100%; margin-left: 0; margin-right: 0;
+  padding: 0; background: none; border: 0; border-radius: 0;
+}
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; min-width: 480px; }
+th { text-align: left; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray); border-bottom: 1px solid var(--ink-soft); padding: 9px 10px; font-weight: 700; white-space: nowrap; }
+td { border-bottom: 1px solid var(--line-soft); padding: 9px 10px; vertical-align: top; line-height: 1.55; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.dim td { color: var(--retired); }
+tr.keep td:first-child { font-weight: 700; color: var(--ink); }
+.note { display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: var(--gray); line-height: 1.75; margin-top: 18px; padding-top: 2px; }
+
+/* 요약 카드 — 원래 .stats/.stat 이던 상단 통계 타일. 카드 그리드로 통일 */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; margin-bottom: 6px; }
+.card { display: flex; flex-direction: column; gap: 3px; border: 1px solid var(--line); border-top: 2px solid var(--teal); border-radius: 10px; padding: 14px 16px; background: var(--panel); box-shadow: var(--shadow); break-inside: avoid; page-break-inside: avoid; }
+.card .k { font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gray); font-weight: 700; }
+.card .v { font-size: 1.5rem; color: var(--ink); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.card .d { font-size: 0.82rem; color: var(--gray); }
+
+.section-new-page { break-before: page; page-break-before: always; }
+.no-break { break-inside: avoid; page-break-inside: avoid; }
+.foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--gray); }
+
+/* 산출물에서 개별로 만들어 쓰던 규칙을 원본으로 회수 */
+h3 + .tablewrap, h3 + .block, h3 + .note, h3 + ul { margin-top: 10px; }
+.tag-row, .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.callout dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 0.9rem; }
+.callout dt { color: var(--callout-ink); font-weight: 700; white-space: nowrap; }
+.callout dd { color: var(--ink-soft); line-height: 1.7; }
+.due { color: var(--gray); font-size: 0.85rem; }
+
+/* 발표자료 — PDF 를 장별 이미지로 담아 넘겨 본다 */
+.slide-viewer { margin: 16px 0 8px; }
+.slide-stage {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--tint);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 18px;
+  outline: none;
+}
+.slide-stage:focus-visible { border-color: var(--teal); }
+.slide-stage img {
+  display: block; max-width: 100%; max-height: 620px;
+  border-radius: 4px; background: var(--paper);
+  box-shadow: 0 2px 10px rgba(16, 26, 32, .12);
+}
+.slide-stage:fullscreen { border-radius: 0; background: #0B1114; padding: 40px; }
+.slide-stage:fullscreen img { max-height: 92vh; }
+.slide-nav-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font-size: 20px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.slide-nav-btn:hover { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+.slide-nav-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.slide-prev { left: 12px; }
+.slide-next { right: 12px; }
+.slide-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 12px;
+}
+.slide-counter {
+  font-size: 12px; color: var(--gray);
+  font-variant-numeric: tabular-nums;
+}
+.slide-btn {
+  font: inherit; font-size: 12px;
+  padding: 5px 12px; border-radius: 5px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.slide-btn:hover { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+.slide-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.slide-thumbs {
+  display: flex; gap: 7px; overflow-x: auto;
+  margin-top: 14px; padding-bottom: 6px;
+}
+.slide-thumb {
+  flex-shrink: 0; width: 104px; height: 59px; object-fit: cover;
+  border-radius: 4px; border: 2px solid transparent;
+  opacity: .5; cursor: pointer;
+  transition: opacity .15s, border-color .15s;
+}
+.slide-thumb:hover { opacity: .85; }
+.slide-thumb.active { opacity: 1; border-color: var(--teal); }
+@media print {
+  .slide-nav-btn, .slide-btn, .slide-thumbs { display: none; }
+  .slide-stage { border: none; padding: 0; background: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .callout, .slide-nav-btn, .slide-btn, .slide-thumb { transition: none; }
+}

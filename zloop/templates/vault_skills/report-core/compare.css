@@ -1,0 +1,70 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
+/* 짜임 = 2026-12-08 시안 12(오너와 다듬음) · 색 하나에 뜻 하나 — 노랑 = 근거 낱말 · 파랑 = 번호 · 결과 · 칸 자리는 글자로 */
+:root {
+  --ink: #161615; --sub: #6f6f68; --line: #e3e3de; --page: #f4f4f1; --cell: #f7f7f4;
+  --mark: #ffe9a8; --hi: #1f4fd8; --gap: 22px; --r: 18px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--ink); background: #d4d4cf;
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 15px; font-weight: 450; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1400px; margin: 40px auto; background: var(--page); border-radius: 10px; padding: 48px 56px 64px; }
+.band { font-size: 12.5px; font-weight: 500; color: var(--sub); margin-bottom: 22px; }
+h1 { font-size: 42px; font-weight: 850; line-height: 1.15; letter-spacing: -0.05em; margin: 0 0 24px; }
+h1 + .d, main > .d { font-size: 17px; line-height: 1.6; color: #2b2b28; max-width: 760px; margin: 0 0 8px; }
+section { margin-top: 72px; padding-top: 28px; border-top: 1px solid #dcdcd6; }
+h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.045em; margin: 0; }
+h2 small { font-size: 13px; font-weight: 650; color: var(--sub); margin-left: 10px; letter-spacing: 0; }
+.d { margin: 8px 0 0; color: var(--sub); }
+.heads, .cols { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: var(--gap); }
+.heads { margin: 22px 0 10px; padding: 0 25px; font-size: 13.5px; font-weight: 700; color: var(--sub); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 22px 24px 24px; margin-bottom: 22px; box-shadow: inset 5px 0 0 var(--hi); }
+.card.off { box-shadow: none; opacity: .75; }
+.rowhead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.rowhead .no { font-size: 26px; font-weight: 600; color: var(--hi); letter-spacing: -0.04em; }
+.rowhead .hit { font-size: 19px; font-weight: 700; letter-spacing: -0.035em; }
+.rowhead .where { font-size: 12.5px; color: var(--sub); margin-left: auto; }
+.cols + .cols { margin-top: 14px; }
+.c { background: var(--cell); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; }
+.case { display: block; font-size: 12.5px; font-weight: 650; color: var(--sub); margin-bottom: 6px; }
+.id { display: block; font-size: 12.5px; font-weight: 650; color: var(--sub); margin-bottom: 8px; word-break: break-all; }
+.id b { font-weight: 650; }
+.q { display: block; font-size: 13.5px; line-height: 1.7; color: #3a3a36; }
+.v { display: block; margin-top: 12px; font-size: 16px; font-weight: 650; line-height: 1.5; }
+.so-h { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.why { display: block; font-size: 14px; line-height: 1.75; margin-bottom: 12px; }
+.do { display: block; margin-top: auto; font-size: 15.5px; font-weight: 400; line-height: 1.5; background: var(--mark); border-radius: 10px; padding: 10px 12px; }
+.so .v { font-weight: 400; font-size: 15px; }
+.do b, .so .v b { font-weight: 700; }
+.do i { display: block; font-style: normal; font-size: 11.5px; font-weight: 600; color: #7a6a2a; margin-bottom: 2px; }
+mark { background: var(--mark); color: inherit; padding: 0 3px; border-radius: 3px; font-weight: inherit; }
+.do mark { background: none; color: var(--hi); padding: 0; }
+b { font-weight: 650; }
+@media (max-width: 900px) {
+  main { margin: 0; padding: 28px 16px 40px; border-radius: 0; }
+  h1 { font-size: 30px; }
+  .heads { display: none; }
+  .cols { grid-template-columns: 1fr; }
+  .c::before { content: attr(data-h); display: block; font-weight: 700; font-size: 12.5px; color: var(--sub); margin-bottom: 4px; }
+}
+@media print {
+  body { background: #fff; } main { margin: 0; padding: 0; }
+  .card { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+/* 머리 — 왼쪽 제목 · 요지 · 메모 / 오른쪽 절마다 카드 수 */
+.hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.hero.solo { grid-template-columns: minmax(0, 1fr); }
+.lead { font-size: 18px; font-weight: 500; line-height: 1.6; letter-spacing: -0.02em; margin: 0 0 14px; }
+.notes { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.7; color: var(--sub); }
+.notes li { padding-left: 12px; position: relative; }
+.notes li::before { content: ""; position: absolute; left: 0; top: .75em; width: 4px; height: 4px; border-radius: 50%; background: #b9b9b2; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.tile { background: #e9e9e5; border-radius: 16px; padding: 14px 14px 12px; }
+.tile b { display: block; font-size: 32px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+.tile span { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; line-height: 1.35; }
+.tile.hi { background: var(--hi); color: #fff; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } h1 { font-size: 30px; } }

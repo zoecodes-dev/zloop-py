@@ -6,6 +6,7 @@ from pathlib import Path
 
 from . import pc
 from .channel import cli as channel_cli
+from .docs import cli as docs_cli
 from .core import config, migrate
 from .hooks import cli as hooks_cli
 from .ledger import cli as ledger_cli
@@ -109,6 +110,7 @@ def main(argv=None):
     orders_cli.register(sub)
     hooks_cli.register(sub)
     review_cli.add(sub)
+    docs_cli.add(sub)
     sub.add_parser("suite", help="시험 묶음", add_help=False)
     sub.add_parser("suite-merge", help="머지 전 묶음 시험", add_help=False)
     argv = sys.argv[1:] if argv is None else list(argv)

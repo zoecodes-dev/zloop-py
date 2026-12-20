@@ -1,0 +1,546 @@
+<!--
+js-flow-viz 템플릿 — 구조 원본. 이 파일을 복사해서 FILL 자리만 채운다.
+
+CSS 는 이 파일에 없다. 옆의 두 파일이 원본이다.
+  doc-base.css   공통 컴포넌트 — masthead/callout/tag/block/list-plain/steps/
+                 cmd/tablewrap/cards/pre.code/pre.diagram. js-python-review·
+                 team-report·js-flow-viz 가 모두 이걸 쓴다.
+  doc-flow.css   다이어그램 전용 — .chain/.box/.detail/.decisions. flow 만 쓴다.
+
+산출물에는 CSS 를 적지 않고 자리표만 남긴다.
+  DOC-CSS 주석        기본만
+  DOC-CSS:flow 주석   기본 + 다이어그램
+다 쓴 뒤 조립한다.
+  python "<이 폴더>/build_doc.py" "<산출.html>"
+
+팔레트·타이포·spacing 을 바꾸려면 doc-base.css 를 고친다. 산출물 하나만 고치면
+다음 산출부터 갈린다. 눈으로 보려면:
+  python build_doc.py template.html --out preview.html
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-10-01 데이터 흐름</title>
+<style>
+/* ===== 기준 CSS — 이 파일이 원본, 그대로 복사해서 쓰고 임의로 값 바꾸지 않는다 =====
+   2026-09-09 재설계: teal/cream → 한색 잉크·청록 액센트, Serif 제목 은퇴(IBM Plex Sans KR
+   무게 대비), 크림 콜아웃 → 슬레이트 판(경고만 앰버), 다크 모드 신설.
+   클래스 계약은 종전과 동일 — 셀렉터를 지우거나 이름을 바꾸지 않았다.
+   2026-10-01: 주석에만 있고 실제로는 빠져 있던 웹폰트 @import 를 넣음 ·
+   본문 링크 색(브라우저 기본 파랑이 다크에서 안 보이던 것) · 콜아웃 라벨 대문자 변환 해제. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --paper: #FBFCFC;
+  --panel: #F5F8F9;
+  --ink: #101A20;
+  --ink-soft: #1F2A31;
+  --teal: #0C6577;          /* 액센트 — 이름은 관례상 유지 */
+  --teal-soft: #3D8494;
+  --tint: #EBF3F5;
+  --gray: #64737B;
+  --line: #D9E2E5;
+  --line-soft: #E8EEF0;
+  --callout-bg: #F3F7F8;
+  --callout-line: #CFDDE0;
+  --callout-ink: #44616B;
+  --alert-bg: #FCF4DF;
+  --alert-line: #E2CA92;
+  --alert-ink: #7A5E1E;
+  --retired: #9AA7AC;
+  --code-bg: #0F1619;
+  --code-ink: #D9E5E7;
+  --shadow: 0 1px 3px rgba(16, 26, 32, .07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12181B;
+    --panel: #171F23;
+    --ink: #E6ECEE;
+    --ink-soft: #D3DCDF;
+    --teal: #5BBECC;
+    --teal-soft: #3F8E9C;
+    --tint: #17262B;
+    --gray: #93A2A9;
+    --line: #28343A;
+    --line-soft: #202B30;
+    --callout-bg: #172023;
+    --callout-line: #2E4047;
+    --callout-ink: #9EC0C9;
+    --alert-bg: #292213;
+    --alert-line: #5E4E24;
+    --alert-ink: #D9BC72;
+    --retired: #5F6E75;
+    --code-bg: #0B1114;
+    --code-ink: #C9D8DB;
+    --shadow: none;
+  }
+}
+
+/* 웹폰트(2026-09-09) — 미설치 환경에서 기본 글꼴로 떨어지던 것을 해소.
+   오프라인에서는 아래 시스템 대체 순서로 자연히 내려간다. */
+
+html {
+  font-family: "IBM Plex Sans KR", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.76;
+  background: var(--paper);
+}
+body { background: var(--paper); color: var(--ink-soft); }
+
+.page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px clamp(20px, 5vw, 48px) 90px;
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 560px) { .page { padding: 28px 18px 64px; } }
+
+.body-text, h1, h2, h3, h4, li, p, td, th, dt, dd {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+.body-text, li, p, td, th, dt, dd, h3, h4 {
+  text-wrap: pretty;
+}
+
+/* 마스트헤드 */
+.masthead { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 36px; position: relative; }
+.masthead::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 64px; height: 2px; background: var(--teal); }
+.eyebrow { font-size: 0.7rem; letter-spacing: 0.24em; color: var(--teal); font-weight: 700; text-transform: uppercase; }
+.doc-title { font-size: clamp(1.65rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: -0.022em; line-height: 1.3; color: var(--ink); text-wrap: balance; }
+.doc-sub { font-size: 0.95rem; color: var(--gray); }
+.meta { display: flex; gap: 8px 24px; flex-wrap: wrap; font-size: 0.8rem; color: var(--gray); }
+.meta b { color: var(--ink-soft); font-weight: 600; }
+.topnav { font-size: 0.85rem; }
+.topnav a { color: var(--teal); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+.topnav a:hover { border-bottom-color: var(--teal); }
+
+/* 본문 링크 — 따로 정한 자리(.topnav 등)가 이걸 덮어쓴다 */
+a { color: var(--teal); text-decoration-color: var(--line); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+
+/* 섹션 */
+h2 { font-size: 1.32rem; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); margin-top: 46px; padding-top: 18px; border-top: 1px solid var(--line-soft); text-wrap: balance; }
+.masthead + h2 { border-top: 0; padding-top: 0; margin-top: 28px; }
+h3 { font-size: 1.02rem; font-weight: 700; color: var(--ink); margin-top: 44px; padding-top: 14px; position: relative; }
+h3::before { content: ""; position: absolute; top: 0; left: 0; width: 22px; height: 2px; background: var(--teal); border-radius: 1px; }
+h2 + h3, h2 + .lede + h3 { margin-top: 22px; }
+.lede { font-size: 0.96rem; color: var(--ink-soft); margin-top: 10px; margin-bottom: 4px; }
+.hint { font-size: 0.85rem; color: var(--gray); margin-top: 4px; margin-bottom: 24px; text-align: center; }
+/* 절 머리의 길잡이 한 줄 — h2 바로 아래, 그림·표 앞에 둔다 */
+.block-intro { font-size: 0.92rem; color: var(--ink-soft); margin: 6px 0 14px; }
+
+/* 블록 */
+.block { display: flex; flex-direction: column; gap: 13px; margin-top: 26px; padding-top: 16px; border-top: 1px dashed var(--line); break-inside: avoid; page-break-inside: avoid; }
+.block h4 { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--teal); margin-top: 4px; }
+.block p { font-size: 0.95rem; color: var(--ink-soft); line-height: 1.76; }
+.hl { color: var(--ink); font-weight: 700; }
+
+/* 배지 */
+.tag { display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--paper); background: var(--teal); padding: 3px 9px; border-radius: 4px; white-space: nowrap; }
+.tag-alert { background: var(--alert-bg); color: var(--alert-ink); border: 1px solid var(--alert-line); }
+
+/* 콜아웃 — 의사결정 항목도 이걸 그대로 쓴다(§3 참고) */
+.callout { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 15px 18px; background: var(--callout-bg); border: 1px solid var(--callout-line); border-left: 3px solid var(--teal); border-radius: 8px; break-inside: avoid; page-break-inside: avoid; scroll-margin-top: 20px; transition: border-color .3s, box-shadow .3s; }
+.callout + .callout { margin-top: 20px; }
+.callout .label { font-size: 0.8rem; font-weight: 700; color: var(--callout-ink); letter-spacing: 0.01em; }
+.callout p, .callout li { font-size: 0.9rem; line-height: 1.76; }
+.callout:target { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(12, 101, 119, .16); }
+
+/* 리스트 */
+.list-plain { display: flex; flex-direction: column; gap: 9px; list-style: none; margin-top: 8px; }
+.list-plain li { font-size: 0.95rem; padding-left: 15px; position: relative; line-height: 1.65; }
+.list-plain li::before { content: "–"; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+.list-plain .sub { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; padding-left: 15px; }
+.list-plain .sub li { font-size: 0.86rem; color: var(--gray); }
+.list-plain .sub li::before { content: "·"; }
+
+/* 절차 */
+.steps { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.step { display: flex; gap: 14px; padding: 15px 18px; background: var(--tint); border-radius: 8px; break-inside: avoid; page-break-inside: avoid; }
+.step .n { flex: 0 0 auto; font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace; font-weight: 700; color: var(--teal); font-size: 1.02rem; line-height: 1.4; }
+.step > div:last-child { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.step h4 { font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+.step .cmd { margin: 2px 0; }
+.step .list-plain li { font-size: 0.87rem; }
+@media (max-width: 480px) { .step { flex-direction: column; gap: 6px; } }
+
+/* 코드·명령 */
+code, .cmd, pre { font-family: "IBM Plex Mono", "Cascadia Mono", "Consolas", "JetBrains Mono", ui-monospace, "SF Mono", monospace; }
+code { font-size: 0.84rem; background: var(--tint); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+.cmd { display: block; font-size: 0.82rem; background: var(--code-bg); color: var(--code-ink); padding: 11px 14px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.6; max-width: 100%; overflow-x: auto; }
+.cmd .c { color: #7FA3AB; }
+pre.rule { font-family: inherit; font-size: 0.88rem; white-space: pre-wrap; word-break: keep-all; background: var(--callout-bg); border: 1px solid var(--callout-line); border-left: 3px solid var(--teal); padding: 14px 18px; border-radius: 8px; line-height: 1.65; color: var(--ink-soft); margin: 18px 0; }
+pre.diagram { font-size: 0.8rem; line-height: 1.55; background: var(--tint); border: 1px solid var(--line-soft); color: var(--ink-soft); padding: 18px; border-radius: 8px; overflow-x: auto; margin: 20px 0 18px; }
+pre.code { font-size: 0.82rem; background: var(--code-bg); color: var(--code-ink); padding: 14px 18px; border-radius: 8px; overflow-x: auto; line-height: 1.62; }
+pre code { background: none; padding: 0; color: inherit; }
+/* 표 칸 안의 code 는 접히게 둔다 — 파일 경로처럼 긴 토큰이 안 접히면 그 열이
+   폭을 독차지해 옆 칸이 두세 글자씩 끊겨 내려간다(실측: 3열 표에서 좌우 열 붕괴). */
+td code, th code { overflow-wrap: anywhere; word-break: break-word; }
+
+/* 전후 대조 칩 — 표로 만들기엔 과한 단발 수치를 문장에서 눈에 띄게 분리한다 */
+.delta { display: inline-flex; align-items: baseline; gap: 4px; font-family: "IBM Plex Mono", "Cascadia Mono", ui-monospace, monospace; font-size: 0.84rem; background: var(--tint); padding: 1px 8px; border-radius: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.delta .before { color: var(--gray); text-decoration: line-through; }
+.delta .after { color: var(--teal); font-weight: 700; }
+
+/* 신택스 하이라이팅 — highlightCode() 가 pre>code 안 텍스트를 토큰화해서 씌운다.
+   색은 명령블록(.cmd)의 다크 잉크 배경용 팔레트 — 기울임(italic)은 안 쓴다.
+   한글은 이탤릭 글리프가 없어 강제 기울임이 획을 깨뜨린다. */
+.tok-k { color: #E4C57E; font-weight: 700; }
+.tok-s { color: #8FB8B0; }
+.tok-n { color: #A9D8C4; }
+.tok-f { color: #E8F1F0; font-weight: 700; }
+.tok-c, pre.code .cm { color: #6E8C9C; }
+
+/* 표 */
+/* 표는 하나의 구획으로 — 본문보다 넓게 내보내되 옅은 판을 깔아 경계를 준다.
+   판이 없으면 넓어진 표가 본문에서 떨어져 떠 보인다. */
+.tablewrap {
+  overflow-x: auto; margin: 22px 0 10px;
+  break-inside: avoid; page-break-inside: avoid;
+  padding: 4px 18px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+}
+/* 표는 본문과 같은 폭으로 둔다 — 글·선·표가 같은 선에서 끝나야 눈이 편하다.
+   폭이 모자라면 .tablewrap 의 overflow-x 가 표 안에서만 가로 스크롤을 만든다. */
+/* 콜아웃·절차 안은 이미 판 안이라 겹쳐 두르지 않는다. */
+.callout .tablewrap, .step .tablewrap {
+  width: 100%; margin-left: 0; margin-right: 0;
+  padding: 0; background: none; border: 0; border-radius: 0;
+}
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; min-width: 480px; }
+th { text-align: left; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray); border-bottom: 1px solid var(--ink-soft); padding: 9px 10px; font-weight: 700; white-space: nowrap; }
+td { border-bottom: 1px solid var(--line-soft); padding: 9px 10px; vertical-align: top; line-height: 1.55; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.dim td { color: var(--retired); }
+tr.keep td:first-child { font-weight: 700; color: var(--ink); }
+.note { display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: var(--gray); line-height: 1.75; margin-top: 18px; padding-top: 2px; }
+
+/* 요약 카드 — 원래 .stats/.stat 이던 상단 통계 타일. 카드 그리드로 통일 */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; margin-bottom: 6px; }
+.card { display: flex; flex-direction: column; gap: 3px; border: 1px solid var(--line); border-top: 2px solid var(--teal); border-radius: 10px; padding: 14px 16px; background: var(--panel); box-shadow: var(--shadow); break-inside: avoid; page-break-inside: avoid; }
+.card .k { font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gray); font-weight: 700; }
+.card .v { font-size: 1.5rem; color: var(--ink); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.card .d { font-size: 0.82rem; color: var(--gray); }
+
+.section-new-page { break-before: page; page-break-before: always; }
+.no-break { break-inside: avoid; page-break-inside: avoid; }
+.foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--gray); }
+
+/* 산출물에서 개별로 만들어 쓰던 규칙을 원본으로 회수 */
+h3 + .tablewrap, h3 + .block, h3 + .note, h3 + ul { margin-top: 10px; }
+.tag-row, .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.callout dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 0.9rem; }
+.callout dt { color: var(--callout-ink); font-weight: 700; white-space: nowrap; }
+.callout dd { color: var(--ink-soft); line-height: 1.7; }
+.due { color: var(--gray); font-size: 0.85rem; }
+
+/* 발표자료 — PDF 를 장별 이미지로 담아 넘겨 본다 */
+.slide-viewer { margin: 16px 0 8px; }
+.slide-stage {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--tint);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 18px;
+  outline: none;
+}
+.slide-stage:focus-visible { border-color: var(--teal); }
+.slide-stage img {
+  display: block; max-width: 100%; max-height: 620px;
+  border-radius: 4px; background: var(--paper);
+  box-shadow: 0 2px 10px rgba(16, 26, 32, .12);
+}
+.slide-stage:fullscreen { border-radius: 0; background: #0B1114; padding: 40px; }
+.slide-stage:fullscreen img { max-height: 92vh; }
+.slide-nav-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font-size: 20px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.slide-nav-btn:hover { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+.slide-nav-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.slide-prev { left: 12px; }
+.slide-next { right: 12px; }
+.slide-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 12px;
+}
+.slide-counter {
+  font-size: 12px; color: var(--gray);
+  font-variant-numeric: tabular-nums;
+}
+.slide-btn {
+  font: inherit; font-size: 12px;
+  padding: 5px 12px; border-radius: 5px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.slide-btn:hover { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+.slide-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.slide-thumbs {
+  display: flex; gap: 7px; overflow-x: auto;
+  margin-top: 14px; padding-bottom: 6px;
+}
+.slide-thumb {
+  flex-shrink: 0; width: 104px; height: 59px; object-fit: cover;
+  border-radius: 4px; border: 2px solid transparent;
+  opacity: .5; cursor: pointer;
+  transition: opacity .15s, border-color .15s;
+}
+.slide-thumb:hover { opacity: .85; }
+.slide-thumb.active { opacity: 1; border-color: var(--teal); }
+@media print {
+  .slide-nav-btn, .slide-btn, .slide-thumbs { display: none; }
+  .slide-stage { border: none; padding: 0; background: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .callout, .slide-nav-btn, .slide-btn, .slide-thumb { transition: none; }
+}
+
+/* ===== 여기부터 다이어그램 전용 — js-flow-viz 만 쓰는 컴포넌트 =====
+   2026-10-01 다듬기: 색을 전부 doc-base 토큰으로(다크 모드에서 본문이 #333 으로 묻히던 것 해소) ·
+   상세 제목 Serif 제거(doc-base 2026-09-09 결정과 맞춤) · 데이터 박스 고정폭을 IBM Plex Mono 로 ·
+   열린 모듈 표시(.is-open) · 키보드 포커스 · 움직임 줄이기 설정 존중. 클래스 이름은 그대로. */
+
+/* 체인(메인 흐름) */
+.chain { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; }
+.node-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.arrow { font-size: 1.15em; color: var(--teal-soft); margin: 1px 0; line-height: 1; opacity: .8; }
+
+.box {
+  border-radius: 10px; padding: 13px 20px; border: 1.5px solid; text-align: center;
+  font-size: 0.95rem; min-width: 150px; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+/* 진한 청록 = 처리 모듈(클릭 가능) */
+.box.module {
+  background: var(--tint); border-color: var(--teal); color: var(--ink);
+  cursor: pointer; user-select: none; box-shadow: var(--shadow);
+}
+.box.module:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(12, 101, 119, .2); }
+.box.module:active { transform: translateY(0); }
+.box.module .name { font-weight: 700; }
+.box.module .desc { font-size: 0.84em; color: var(--gray); margin-top: 3px; }
+/* 지금 상세가 열린 모듈 — 박스가 채워져 어느 것을 보고 있는지 남는다 */
+.box.module.is-open { background: var(--teal); border-color: var(--teal); color: var(--paper); }
+.box.module.is-open .desc { color: var(--paper); opacity: .82; }
+.box:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+/* 점선 = 데이터 모양(실행 단위 아님, 클릭 불가) — 콜아웃과 같은 색 역할 */
+.box.data {
+  background: var(--callout-bg); border-color: var(--callout-line); border-style: dashed;
+  color: var(--callout-ink); font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 0.8em;
+  white-space: pre-wrap; max-width: 640px; box-shadow: none; text-align: left;
+}
+
+/* 옅은 회테두리 = 하위/부속 모듈 — module 과 같은 색조, 크기·굵기로만 위계를 낮춘다 */
+.sub-cluster { display: flex; flex-direction: column; align-items: center; gap: 9px; margin-top: 9px; }
+.sub-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; position: relative; padding-top: 10px; }
+.sub-row::before { content: ""; position: absolute; top: 0; left: 50%; width: 1.5px; height: 10px; background: var(--line); }
+.box.sub {
+  background: var(--paper); border-color: var(--line); color: var(--gray);
+  font-size: 0.8em; padding: 8px 13px; min-width: 100px; cursor: pointer; box-shadow: none;
+}
+.box.sub:hover { transform: translateY(-2px); border-color: var(--teal); color: var(--ink); }
+.box.sub.is-open { border-color: var(--teal); color: var(--teal); font-weight: 700; }
+
+/* 상세 패널(클릭 시 펼침) */
+.detail {
+  display: none; margin: 18px 0 26px; padding: 18px 22px 20px;
+  border-radius: 10px; background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--teal);
+  box-shadow: 0 2px 12px rgba(16, 26, 32, .07); scroll-margin-top: 20px;
+}
+.detail.open { display: block; animation: fadein .18s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.detail h4 { margin-top: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.detail h5 { margin: 20px 0 8px; font-size: 0.8rem; letter-spacing: .02em; color: var(--teal); font-weight: 700; }
+.detail p { margin: 8px 0; font-size: 0.95rem; color: var(--ink-soft); line-height: 1.78; }
+.detail blockquote { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--teal); background: var(--tint); font-size: 0.9rem; border-radius: 0 6px 6px 0; color: var(--ink-soft); }
+.detail pre.code, .detail .cmd { margin: 10px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .box { transition: none; }
+  .box.module:hover, .box.sub:hover { transform: none; }
+  .detail.open { animation: none; }
+}
+@media print {
+  .detail { display: block; box-shadow: none; break-inside: avoid; }
+  .box { box-shadow: none; }
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="eyebrow">MINI_PARSER · 문서 파서</div>
+  <h1 class="doc-title">MINI_PARSER — 데이터 흐름</h1>
+  <p class="doc-sub">2026-10-01 · 5일차</p>
+  <div class="topnav"><a href="#decisions">↓ 의사결정 기록 전체 보기</a></div>
+</header>
+
+<div class="cards"><div class="card"><div class="k">테스트</div><div class="v">128</div><div class="d">전부 통과</div></div>
+<div class="card"><div class="k">모듈</div><div class="v">7</div></div>
+<div class="card"><div class="k">의사결정</div><div class="v">4</div></div></div>
+
+<p class="hint">진한 박스 = 모듈(클릭하면 상세) · 점선 박스 = 데이터 모양</p>
+
+<div class="chain"><div class="box data">명세서 .docx (원본)</div>
+<div class="arrow">↓</div>
+<div class="box module" onclick="toggle('read')"><div class="name">reader.js</div><div class="desc">문서를 문단·표 단위로 읽음</div></div>
+<div class="arrow">↓</div>
+<div class="box data">{ blocks: [...], tables: [...] }</div>
+<div class="arrow">↓</div>
+<div class="node-row">
+<div class="box module" onclick="toggle('req')"><div class="name">req.js</div><div class="desc">요구사항 추출</div></div>
+<div class="box module" onclick="toggle('tbl')"><div class="name">table.js</div><div class="desc">표 정규화</div></div></div>
+<div class="arrow">↓</div>
+<div class="sub-cluster"><div class="box module" onclick="toggle('out')"><div class="name">writer.js</div><div class="desc">산출 쓰기</div></div>
+<div class="sub-row"><div class="box sub" onclick="toggle('out')">xlsx.js</div><div class="box sub" onclick="toggle('out')">json.js</div></div></div></div>
+
+<!-- ===== §2 상세 패널 (노트 원문 그대로 인용) ===== -->
+<!-- FILL: <div class="detail" id="detail-{id}"> ... </div> 모듈마다 하나. 파일명으로 매칭.
+     박스 그리기 문자(┌┬┐├┼┤)와 한글이 섞인 표는 <pre> 문자예술이 아니라
+     <div class="tablewrap"><table>...</table></div> 로 실제 표를 그린다(정렬이 폰트마다 안 깨짐). -->
+
+<div class="detail" id="detail-read"><h4>reader.js</h4><p>문서를 읽어 블록 배열로 만듭니다. <a href="#decision-1">§3-1 참고</a></p>
+<h5>핵심 코드</h5><pre class="code"><code>function readDoc(path) {
+  // 문단과 표를 나눈다
+  const doc = load(path, { strict: true });
+  return doc.blocks.filter(b => b.type !== "#comment");
+}
+/* 블록 주석 */
+}</code></pre>
+<div class="tablewrap"><table><thead><tr><th>입력</th><th>출력</th><th class="num">건수</th></tr></thead><tbody><tr><td>문단</td><td>block</td><td class="num">1,204</td></tr><tr><td>표</td><td>table</td><td class="num">38</td></tr></tbody></table></div>
+<pre class="code"><code>def split(rows):
+    # 절반으로 자른다
+    half = len(rows) // 2
+    return rows[:half], rows[half:]</code></pre>
+<blockquote>표 안의 병합 셀은 펼친 뒤 넘깁니다.</blockquote></div>
+<div class="detail" id="detail-req"><h4>req.js</h4><p>…</p></div><div class="detail" id="detail-tbl"><h4>table.js</h4><p>…</p></div><div class="detail" id="detail-out"><h4>writer.js</h4><p>…</p></div>
+<!-- ===== §3 의사결정 기록 (전체, 페이지 맨 아래) ===== -->
+<h2 id="decisions">의사결정 기록</h2>
+<div class="callout" id="decision-1"><div class="label">1. 병합 셀은 펼쳐서 넘긴다</div><p>원문 그대로 둡니다.</p></div>
+<div class="callout" id="decision-2"><div class="label">2. 산출은 xlsx 와 json 두 벌</div><p>…</p></div>
+<!-- FILL: §3 전체, 하나도 빠짐없이. 항목마다:
+     <div class="callout" id="decision-{n}">
+       <div class="label">{n}. {결정 제목}</div>
+       <p>...본문(노트 원문 그대로)...</p>
+     </div>
+     §2 상세 패널 안의 "§3-N 참고" 텍스트는 전부 <a href="#decision-N">이 앵커로 점프하는 링크</a>로 바꾼다. -->
+
+</div>
+
+<script>
+/* 모듈 박스 ↔ 상세 패널. 박스의 onclick="toggle('id')" 를 읽어 키보드로도 열 수 있게 한다
+   (Tab 으로 박스에 와서 Enter·Space). 열린 박스는 .is-open 으로 채워진다. */
+var REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function boxesFor(id) {
+  return Array.prototype.filter.call(document.querySelectorAll('.box[data-target]'), function (b) {
+    return b.getAttribute('data-target') === id;
+  });
+}
+function toggle(id) {
+  var target = document.getElementById('detail-' + id);
+  if (!target) return;
+  var wasOpen = target.classList.contains('open');
+  document.querySelectorAll('.detail.open').forEach(function (el) { el.classList.remove('open'); });
+  document.querySelectorAll('.box.is-open').forEach(function (el) {
+    el.classList.remove('is-open'); el.setAttribute('aria-expanded', 'false');
+  });
+  if (!wasOpen) {
+    target.classList.add('open');
+    boxesFor(id).forEach(function (b) { b.classList.add('is-open'); b.setAttribute('aria-expanded', 'true'); });
+    requestAnimationFrame(function () {
+      target.scrollIntoView({ behavior: REDUCE_MOTION ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
+}
+document.querySelectorAll('.box[onclick]').forEach(function (b) {
+  var m = /toggle\(\s*['"]([^'"]+)['"]\s*\)/.exec(b.getAttribute('onclick'));
+  if (!m) return;
+  b.setAttribute('data-target', m[1]);
+  b.setAttribute('role', 'button');
+  b.setAttribute('tabindex', '0');
+  b.setAttribute('aria-expanded', 'false');
+  b.setAttribute('aria-controls', 'detail-' + m[1]);
+  b.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(m[1]); }
+  });
+});
+
+/* 가벼운 신택스 하이라이터 — 외부 라이브러리 없이 JS/Python 코드블록에 색을 입힌다.
+   pre>code 안 텍스트만 대상 (일반 표/문자예술은 건드리지 않는다).
+   언어를 먼저 정한다 — <code class="lang-py"> / "lang-js" 가 있으면 그대로, 없으면 내용으로 짐작.
+   언어에 따라 주석 기호가 다르다: JS = // 와 블록 주석, Python = # .
+   (예전에는 둘을 다 주석으로 봐서 Python 의 a // 2 나 JS 의 #private 이 회색으로 먹혔다.)
+   완벽한 파서가 아니라 정규식 기반 근사 — 주석/문자열/숫자/키워드/호출부만 구분한다. */
+function highlightCode() {
+  var KW = {
+    js: ['function','const','let','var','return','if','else','for','while','do','new','throw','try','catch',
+         'finally','class','extends','import','export','from','default','typeof','instanceof','in','of',
+         'break','continue','switch','case','void','delete','yield','async','await','this','super',
+         'null','undefined','true','false'],
+    py: ['def','class','return','if','elif','else','for','while','in','not','and','or','is','None','True','False',
+         'import','from','as','try','except','finally','raise','with','pass','break','continue','lambda',
+         'yield','global','nonlocal','self','async','await','del','assert']
+  };
+  var SETS = { js: new Set(KW.js), py: new Set(KW.py) };
+  var NUM = '(\\b\\d[\\d_]*(?:\\.\\d+)?\\b)';
+  var CALL = '([A-Za-z_$][\\w$]*)(?=\\()';
+  var WORD = '(\\b[A-Za-z_$][\\w$]*\\b)';
+  var RE = {
+    js: new RegExp('(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)|("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)|' + NUM + '|' + CALL + '|' + WORD, 'g'),
+    py: new RegExp('(#[^\\n]*)|("""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\'|"(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\')|' + NUM + '|' + CALL + '|' + WORD, 'g')
+  };
+  function guess(el, text) {
+    var c = el.className + ' ' + (el.parentNode.className || '');
+    if (/\blang(uage)?-(py|python)\b/.test(c)) return 'py';
+    if (/\blang(uage)?-(js|javascript|ts|typescript)\b/.test(c)) return 'js';
+    var py = /^\s*(def|class)\s+\w+.*:\s*$|^\s*(elif|except)\b|^\s*from\s+\S+\s+import\b|\bself\./m.test(text);
+    var js = /\b(function|const|let|var)\b|=>|;\s*$/m.test(text);
+    return py && !js ? 'py' : 'js';
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  document.querySelectorAll('pre > code').forEach(function (el) {
+    var text = el.textContent;
+    var lang = guess(el, text);
+    var kw = SETS[lang];
+    var out = '';
+    var last = 0;
+    text.replace(RE[lang], function (m, comment, str, num, fnCall, word, offset) {
+      out += esc(text.slice(last, offset));
+      if (comment) out += '<span class="tok-c">' + esc(comment) + '</span>';
+      else if (str) out += '<span class="tok-s">' + esc(str) + '</span>';
+      else if (num) out += '<span class="tok-n">' + esc(num) + '</span>';
+      else if (fnCall) out += kw.has(fnCall) ? '<span class="tok-k">' + esc(fnCall) + '</span>' : '<span class="tok-f">' + esc(fnCall) + '</span>';
+      else if (word) out += kw.has(word) ? '<span class="tok-k">' + esc(word) + '</span>' : esc(word);
+      last = offset + m.length;
+      return m;
+    });
+    out += esc(text.slice(last));
+    el.innerHTML = out;
+  });
+}
+highlightCode();
+</script>
+
+</body>
+</html>

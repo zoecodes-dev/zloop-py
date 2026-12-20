@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "파이프라인 작업 보고 데이터 (일간/기간 공용)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["period_type", "project", "summary_bullets", "achievements", "issues", "next_plans", "stats"],
+  "properties": {
+    "period_type": { "enum": ["daily", "range"] },
+    "date": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "daily일 때 필수, range면 null"
+    },
+    "date_range": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "end": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      },
+      "description": "range일 때 필수, daily면 null"
+    },
+    "project": { "type": "string" },
+    "summary_bullets": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string", "description": "개조식 불릿, 수치 포함 권장" },
+          "metric": { "type": ["string", "null"], "description": "강조할 대표 수치 (예: '21건', '52.1배')" },
+          "metric_label": { "type": ["string", "null"], "description": "수치가 무엇의 값인지 — 자명하지 않으면 필수 (예: '팀 경로 대비 처리 속도')" }
+        }
+      }
+    },
+    "achievements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "what", "why"],
+        "properties": {
+          "title": { "type": "string", "description": "액션 타이틀 — 완결문 15어절 이하, 수치 포함, 결론형" },
+          "what": { "type": "string" },
+          "why": { "type": "string" },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "after"],
+              "properties": {
+                "label": { "type": "string" },
+                "before": { "type": ["string", "null"] },
+                "after": { "type": "string" }
+              }
+            }
+          },
+          "commits": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "progress": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["plan_item", "status"],
+        "properties": {
+          "plan_item": { "type": "string" },
+          "status": { "enum": ["done", "partial", "blocked", "dropped"] },
+          "note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symptom", "action", "status"],
+        "properties": {
+          "symptom": { "type": "string" },
+          "cause": { "type": ["string", "null"] },
+          "action": { "type": "string" },
+          "result": { "type": ["string", "null"] },
+          "status": { "enum": ["resolved", "open"] },
+          "due": { "type": ["string", "null"] },
+          "commits": { "type": "array", "items": { "type": "string" } },
+          "source": { "enum": ["transcript", "git", "note", null] }
+        }
+      }
+    },
+    "next_plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item"],
+        "properties": {
+          "item": { "type": "string" },
+          "due": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "appendix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "title", "content"],
+        "properties": {
+          "type": { "enum": ["code", "diagram", "table", "text"] },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "commits": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commits", "issues_resolved", "issues_open"],
+      "properties": {
+        "commits": { "type": "integer", "minimum": 0 },
+        "issues_resolved": { "type": "integer", "minimum": 0 },
+        "issues_open": { "type": "integer", "minimum": 0 },
+        "tests": { "type": ["string", "null"], "description": "예: '127/127'" },
+        "key_metric": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["label", "value"],
+          "properties": {
+            "label": { "type": "string" },
+            "value": { "type": "string" }
+          }
+        }
+      }
+    },
+    "source_files": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "range 전용 — 병합에 쓰인 일자별 JSON 경로"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "period_type": { "const": "daily" } } },
+      "then": { "required": ["date"], "properties": { "date": { "type": "string" } } }
+    },
+    {
+      "if": { "properties": { "period_type": { "const": "range" } } },
+      "then": { "required": ["date_range"], "properties": { "date_range": { "type": "object" } } }
+    }
+  ]
+}

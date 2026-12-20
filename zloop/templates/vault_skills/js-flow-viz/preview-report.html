@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문서 제목</title>
+<style>
+/* ===== 보고서 CSS — 고객 회신요청·팀원 공유 문서의 기준 양식.
+   이 파일이 원본이다. 산출물에 직접 적지 말고 DOC-CSS:report 자리표만 남긴 뒤
+   build_doc.py 로 조립한다. doc-base.css 와는 다른 언어다(팔레트·서체·다크모드 별도).
+   서체는 고딕 하나(본문·표·카드 같은 서체). 넓은 화면은 왼쪽 목차 + 본문 두 단.
+   웹폰트를 쓰므로 인터넷이 없으면 시스템 대체 서체로 떨어진다. ===== */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+/* 팔레트 — 2026-10-01 정리: 바탕 쪽 흰 회색 8개 → 하나(--paper 와 같은 값을 --panel·--zebra·--thead·--quote-bg·--code-bg·--ok-bg 가 공유),
+   옅은 선 --line-soft → --line 과 같은 값, 중간 회색 셋(--ink-2·--muted·--ok) → 하나. 토큰 이름은 그대로.
+   그 전 바꿈: 누런 회녹 바탕 + 청록·앰버·벽돌·풀색 네 색이 다 진하던 것을
+   찬 회색 바탕 + 남색 하나로. 상태 색은 남색 하나를 진하기로만 가름(맨 아래 「남색 하나로」). */
+:root{--paper:#F7F8FA;--panel:#F7F8FA;--ink:#161B26;--ink-2:#555D6D;--muted:#555D6D;--accent:#345197;--accent-ink:#26408A;--accent-bg:#EBF0FA;--ask:#A9B7D9;--ask-ink:#5F6F96;--ask-bg:#F0F2F8;--line:#DCE1E8;--line-soft:#DCE1E8;--code-bg:#F7F8FA;--quote-bg:#F7F8FA;--thead:#F7F8FA;--zebra:#F7F8FA;--bad:#345197;--bad-bg:#EBF0FA;--ok:#555D6D;--ok-bg:#F7F8FA;--shadow:0 1px 2px rgba(22,27,38,.05),0 2px 8px rgba(22,27,38,.04)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--paper:#171B23;--panel:#171B23;--ink:#E6E9EF;--ink-2:#A9B0BD;--muted:#A9B0BD;--accent:#8FA9E8;--accent-ink:#A9BEF0;--accent-bg:#1D2A45;--ask:#4A5A80;--ask-ink:#8E9CC0;--ask-bg:#1C2230;--line:#2B313D;--line-soft:#2B313D;--code-bg:#171B23;--quote-bg:#171B23;--thead:#171B23;--zebra:#171B23;--bad:#8FA9E8;--bad-bg:#1D2A45;--ok:#A9B0BD;--ok-bg:#171B23;--shadow:none}
+}
+:root[data-theme="dark"]{--paper:#171B23;--panel:#171B23;--ink:#E6E9EF;--ink-2:#A9B0BD;--muted:#A9B0BD;--accent:#8FA9E8;--accent-ink:#A9BEF0;--accent-bg:#1D2A45;--ask:#4A5A80;--ask-ink:#8E9CC0;--ask-bg:#1C2230;--line:#2B313D;--line-soft:#2B313D;--code-bg:#171B23;--quote-bg:#171B23;--thead:#171B23;--zebra:#171B23;--bad:#8FA9E8;--bad-bg:#1D2A45;--ok:#A9B0BD;--ok-bg:#171B23;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-size:15.5px;line-height:1.75;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+
+/* 탭 머리 — 여러 문서를 한 파일에 담을 때 */
+.bar{position:sticky;top:0;z-index:9;background:var(--paper);
+  border-bottom:1px solid var(--line);padding:0 20px}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 0}
+.brand{font-weight:700;font-size:14px;letter-spacing:.02em;margin-right:auto;color:var(--ink)}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.08em}
+.tab{font-family:inherit;display:flex;align-items:center;gap:8px;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  border-radius:6px;padding:7px 12px;font-size:13.5px;cursor:pointer}
+.tab:hover{border-color:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected="true"] .tno,.tab[aria-selected="true"] .tcnt{color:#fff;border-color:rgba(255,255,255,.45)}
+.tno{font-weight:700;font-size:12px;color:var(--accent)}
+.tlabel{font-weight:600}
+.tcnt{font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:1px 7px;color:var(--muted)}
+
+/* 판 — 좁은 화면은 한 단(머리 → 목차 칩 → 본문), 넓은 화면은 목차가 왼쪽에 붙어 따라온다 */
+.doc{max-width:1180px;margin:0 auto;padding:40px 16px 96px;display:grid;grid-template-columns:minmax(0,1fr)}
+.doc[hidden]{display:none}
+.dhead{padding-bottom:22px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent-ink);
+  background:var(--accent-bg);border-radius:4px;padding:2px 8px;margin:0 0 12px}
+.dhead h1{font-weight:700;font-size:28px;line-height:1.38;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.meta{font-size:13px;line-height:1.65;color:var(--muted);margin:12px 0 0}
+.meta code{font-size:.9em}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0 16px;margin:0 0 8px;border-bottom:1px solid var(--line-soft)}
+.chips a{font-size:12.5px;line-height:1.4;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);
+  border-radius:99px;padding:4px 11px;background:var(--panel)}
+.chips a:hover{color:var(--accent-ink);border-color:var(--accent)}
+.chips a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media (min-width:1080px){
+  .doc{grid-template-columns:200px minmax(0,1fr);column-gap:56px;padding:48px 28px 120px}
+  .dhead{grid-column:2;grid-row:1;max-width:840px}
+  .chips{grid-column:1;grid-row:1 / span 2;position:sticky;top:24px;align-self:start;
+    flex-direction:column;flex-wrap:nowrap;gap:0;padding:28px 0 0;margin:0;border:0;
+    max-height:calc(100vh - 48px);overflow-y:auto}
+  .chips::before{content:"목차";font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin:0 0 8px 12px}
+  .chips a{border:0;border-left:2px solid var(--line);border-radius:0;background:none;padding:6px 0 6px 12px;
+    font-size:13px;color:var(--muted)}
+  .chips a:hover{border-left-color:var(--accent);color:var(--accent-ink)}
+  .chips a.on{border-left-color:var(--accent);color:var(--ink);font-weight:600}
+  .body{grid-column:2;grid-row:2;max-width:840px;padding-top:12px}
+}
+
+/* 본문 */
+.body h2{font-weight:700;font-size:21px;line-height:1.45;letter-spacing:-.005em;margin:52px 0 14px;
+  scroll-margin-top:24px;text-wrap:balance}
+.body h2::before{content:"";display:block;width:32px;height:3px;border-radius:2px;background:var(--accent);margin:0 0 14px}
+.body h3{font-weight:700;font-size:16px;margin:30px 0 10px;color:var(--ink);scroll-margin-top:24px}
+.body h3.ask{color:var(--ask)}
+.body h3.ask::before{content:"✓ ";font-weight:700}
+.body p{margin:0 0 14px;color:var(--ink-2)}
+.body p b,.body li b{color:var(--ink)}
+.body hr{border:0;border-top:1px dashed var(--line);margin:36px 0}
+.body ul,.body ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2)}
+.body li{margin:6px 0;padding-left:2px}
+.body li::marker{color:var(--accent);font-weight:600}
+.body p.sub-lead{font-size:17px;line-height:1.7;color:var(--ink);margin:6px 0 22px}
+
+blockquote{margin:0 0 16px;padding:12px 16px;background:var(--quote-bg);
+  border-left:3px solid var(--accent);border-radius:0 6px 6px 0}
+blockquote p{margin:0 0 8px;font-size:15px}
+blockquote p:last-child{margin:0}
+code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.85em;background:var(--code-bg);
+  border-radius:4px;padding:1px 5px;word-break:normal;overflow-wrap:anywhere}
+del{color:var(--muted)}
+.body p.note{background:var(--ask-bg);border-left:3px solid var(--ask);padding:11px 15px;margin:16px 0;border-radius:0 6px 6px 0;color:var(--ink)}
+.body a.xref{color:var(--accent-ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+.body a.xref:hover{border-bottom-color:var(--accent)}
+.body pre{background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;margin:14px 0}
+.body pre code{background:none;padding:0;font-size:13px;line-height:1.6;white-space:pre;overflow-wrap:normal}
+
+/* 표 — 낱말 단위로 꺾고 줄무늬로 행을 가른다 */
+.tw{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top;min-width:64px}
+thead th{background:var(--thead);font-weight:600;font-size:12.5px;color:var(--muted);letter-spacing:.02em;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{font-variant-numeric:tabular-nums}
+td code{font-size:.82em}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* 요약 타일 — 문서 머리에 수치 몇 개를 한 줄로. .warn 은 진한 남색(맨 아래 「남색 하나로」) */
+.body .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 28px}
+.body .stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;
+  padding:14px 16px 13px;box-shadow:var(--shadow)}
+.body .stat.warn{border-top-color:var(--ask)}
+.body .stat b{display:block;font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em;
+  color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.body .stat span{display:block;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.body .stat.warn b{color:var(--ask)}
+
+/* 상태 딱지 — 기본=중립 · .done=끝남 · .wait=결정·조치 대기 */
+.st{display:inline-block;font-size:11.5px;font-weight:600;line-height:1.5;border-radius:99px;padding:1px 9px;
+  white-space:nowrap;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.st.done{border-color:transparent;color:var(--accent-ink);background:var(--accent-bg)}
+.st.wait{border-color:transparent;color:var(--ask);background:var(--ask-bg)}
+
+/* 항목 카드 — 결함·판단 항목 하나 = details.item 하나. 왼쪽 띠 색 = 상태 딱지 색 */
+.body details.item{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);
+  border-radius:8px;margin:0 0 14px;box-shadow:var(--shadow);overflow:hidden}
+.body details.item:has(> summary .st.wait){border-left-color:var(--ask)}
+.body details.item:has(> summary .st.done){border-left-color:var(--accent)}
+.body details.item summary{font-weight:600;font-size:15.5px;line-height:1.5;padding:13px 16px;cursor:pointer;
+  list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.body details.item summary::-webkit-details-marker{display:none}
+.body details.item summary::after{content:"";order:9;width:7px;height:7px;flex:0 0 auto;margin-left:4px;
+  border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg)}
+.body details.item:not([open]) summary::after{transform:rotate(-45deg)}
+.body details.item summary:hover{background:var(--zebra)}
+.body details.item summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.body details.item summary b{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:500;
+  color:var(--accent-ink);background:var(--accent-bg);border-radius:4px;padding:1px 7px;flex:0 0 auto}
+.body details.item:has(> summary .st.wait) summary b{color:var(--ask);background:var(--ask-bg)}
+.body details.item summary .st{margin-left:auto}
+/* 카드 안은 짧은 줄·한 줄 한 가지 */
+.body .kv{display:grid;grid-template-columns:94px minmax(0,1fr);gap:0;margin:0;padding:2px 16px 8px;
+  border-top:1px solid var(--line-soft);font-size:14.5px;line-height:1.7}
+.body .kv dt{font-size:12.5px;font-weight:600;color:var(--muted);padding:11px 18px 10px 0;line-height:1.7;
+  border-bottom:1px solid var(--line-soft)}
+.body .kv dd{margin:0;padding:10px 0;color:var(--ink);border-bottom:1px solid var(--line-soft)}
+.body .kv dt:nth-last-of-type(1),.body .kv dd:last-child{border-bottom:0}
+.body .kv dd b{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.body .kv dd b.warn{color:var(--ask)}
+.body .kv dd .arrow{color:var(--muted);padding:0 4px}
+/* 칸 안 작은 셈표 — 숫자 오른쪽 정렬, 합계 줄 위 선 */
+.body .kv table.mini{width:auto;min-width:240px;font-size:13.5px;margin:4px 0 0;border:0}
+.body .kv table.mini td{padding:2px 12px 2px 0;border:0;min-width:0;background:none}
+.body .kv table.mini td.num{text-align:right}
+.body .kv table.mini tr.sum td{border-top:1px solid var(--line);padding-top:4px;font-weight:700}
+.body .kv dd>ol,.body .kv dd>ul{margin:4px 0 0}
+.body .kv dd>pre{margin:4px 0 0}
+.body .kv dd>.tw{margin:8px 0 0}
+
+/* 비교 막대 — 지금 값과 바뀐 값을 한 쌍으로. 바른 값 회색 · .warn 진한 남색(맨 아래) */
+.body .cmp{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;align-items:center;margin:0 0 18px;
+  padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.body .cmp .lbl{font-weight:600;line-height:1.4}
+.body .cmp .lbl small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.body .cmp > .b{grid-column:2}
+.body .cmp .b{position:relative;height:14px;width:70%;background:var(--line-soft);border-radius:3px;margin:2px 0}
+.body .cmp .b i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.body .cmp .b.warn i{background:var(--ask)}
+.body .cmp .v{position:absolute;left:calc(100% + 10px);top:-4px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* 지표 카드 — 지표 하나 = .mcard 하나. 구획은 h3, 카드는 .mgrid 안에.
+   .mh 머리(번호·이름·상태 딱지) · .mv 지금 값+목표 · .mb 막대(i=지금, s=목표 눈금) · dl 분자/분모.
+   .fail 은 진한 남색(목표 미달) */
+.body .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin:0 0 22px}
+.body .mcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px 13px;box-shadow:var(--shadow)}
+.body .mcard .mh{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.4}
+.body .mcard .mh b{color:var(--accent-ink);font-size:11.5px}
+.body .mcard .mh .st{margin-left:auto}
+.body .mcard .mv{font-size:24px;font-weight:700;line-height:1.2;margin:7px 0 0;font-variant-numeric:tabular-nums}
+.body .mcard .mv small{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
+.body .mcard .mb{position:relative;height:6px;background:var(--line-soft);border-radius:3px;margin:8px 0 10px}
+.body .mcard .mb i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.body .mcard.fail .mb i{background:var(--ask)}
+.body .mcard.fail .mv{color:var(--ask)}
+.body .mcard .mb s{position:absolute;top:-3px;width:2px;height:12px;margin-left:-1px;background:var(--ink)}
+.body .mcard dl{display:grid;grid-template-columns:30px 1fr;gap:3px 8px;margin:0;font-size:12.5px;line-height:1.55}
+.body .mcard dt{color:var(--muted);font-weight:600}
+.body .mcard dd{margin:0}
+.body .mcard dd b{font-variant-numeric:tabular-nums}
+.body .mcard p.mx{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+
+@media (max-width:640px){
+  .dhead h1{font-size:23px}
+  .body .cmp{grid-template-columns:1fr}.body .cmp > .b{grid-column:auto;width:62%}
+  .body .kv{grid-template-columns:1fr;gap:0}
+  .body .kv dt{border-bottom:0;padding:10px 0 0}
+  .body .stat b{font-size:26px}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .bar{position:static}.doc[hidden]{display:block}
+  .doc{display:block;max-width:none;padding:0}
+  .chips{display:none}
+  .body{max-width:none}
+  .body details.item,.tw,.body .stat{box-shadow:none;break-inside:avoid}
+  .body h2{break-after:avoid}
+}
+/* ===== v3 추가 — 상태 보드 · 흐름 띠 · 뿌리 카드 · 한 줄 판정 · 접힌 근거 · 근거 등급 딱지 ===== */
+/* --bad·--ok 는 맨 위 팔레트에 합침 */
+
+.st.bad{border-color:transparent;color:var(--bad);background:var(--bad-bg)}
+.grade,.fix,.stg{font-style:normal}
+.body details.ev > summary::after{content:none}
+.body details.ev > summary:hover{background:none}
+
+/* 근거 등급 — 색만이 아니라 앞 기호로도 갈린다. 실측 ● · 구조 ◐ · 추론 ○ · 미확인 ? */
+.grade{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;line-height:1.6;
+  border-radius:4px;padding:0 6px;white-space:nowrap;border:1px solid;vertical-align:1px}
+.grade::before{font-size:9px}
+.grade.real{border-color:var(--ink);color:var(--ink)}
+.grade.real::before{content:"●"}
+.grade.struct{border-color:var(--ink-2);color:var(--ink-2)}
+.grade.struct::before{content:"◐"}
+.grade.infer{border-style:dashed;border-color:var(--muted);color:var(--muted)}
+.grade.infer::before{content:"○"}
+.grade.none{border-style:dotted;border-color:var(--muted);color:var(--muted)}
+.grade.none::before{content:"?";font-size:10px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.legend > span{display:inline-flex;gap:6px;align-items:center}
+
+/* 상태 보드 — 항목 하나 = 한 줄, 영향별 칸으로 묶음. 첫 화면에서 끝나게 */
+.body .board{display:grid;gap:12px;margin:4px 0 30px}
+.body .lane{--lane:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;box-shadow:var(--shadow)}
+.body .lane.block{--lane:var(--bad)}
+.body .lane.cost{--lane:var(--ask)}
+.body .lane > .lh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;padding:10px 16px;
+  border-left:4px solid var(--lane);border-bottom:1px solid var(--line-soft);background:var(--zebra)}
+.body .lane > .lh b{font-size:14.5px;color:var(--lane)}
+.body .lane > .lh .n{font-size:20px;font-weight:700;line-height:1;color:var(--lane);font-variant-numeric:tabular-nums}
+.body .lane > .lh span{font-size:12.5px;color:var(--muted)}
+.body a.brow{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;
+  padding:10px 16px 10px 20px;color:inherit;text-decoration:none;border-top:1px solid var(--line-soft)}
+.body .lh + a.brow{border-top:0}
+.body a.brow:hover{background:var(--zebra)}
+.body a.brow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.body a.brow .id{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:600;color:var(--lane)}
+.body .lane:not(.block):not(.cost):not(.ok):not(.info) a.brow .id{color:var(--ink-2)}
+.body a.brow .t{font-weight:600;font-size:14.5px;line-height:1.5}
+.body a.brow .x{grid-column:2;font-size:13px;color:var(--muted);line-height:1.55}
+.body a.brow .tags{grid-row:1 / span 2;grid-column:3;display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;align-self:center}
+.body .fix{font-size:11.5px;font-weight:600;white-space:nowrap;color:var(--ok);background:var(--ok-bg);border-radius:4px;padding:0 7px;line-height:1.7}
+.body .fix.no{color:var(--muted);background:var(--line-soft)}
+
+/* 흐름 띠 — 막힌 순서. 왼쪽 때, 가운데 점·선, 오른쪽 내용 */
+.body ol.tl{list-style:none;padding:0;margin:4px 0 18px}
+.body ol.tl > li{display:grid;grid-template-columns:112px 20px minmax(0,1fr);gap:0 12px;margin:0;padding:0 0 14px}
+.body ol.tl > li::marker{content:none}
+.body .tl .when{font-size:12.5px;line-height:1.5;color:var(--muted);text-align:right;padding-top:9px}
+.body .tl .when b{display:block;font-size:13.5px;color:var(--ink)}
+.body .tl .dot{position:relative}
+.body .tl .dot::before{content:"";position:absolute;left:9px;top:0;bottom:-14px;width:2px;background:var(--line)}
+.body .tl > li:first-child .dot::before{top:14px}
+.body .tl > li:last-child .dot::before{bottom:auto;height:14px}
+.body .tl .dot::after{content:"";position:absolute;left:3px;top:12px;width:14px;height:14px;border-radius:50%;
+  background:var(--panel);border:3px solid var(--bad)}
+.body .tl > li.ok .dot::after{background:var(--ok);border-color:var(--ok)}
+.body .tl .what{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px 10px;box-shadow:var(--shadow)}
+.body .tl > li.ok .what{border-color:var(--ok)}
+.body .tl .stop{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:baseline;font-weight:600;font-size:14.5px;line-height:1.55;margin:0 0 4px}
+.body .tl .stg{font-size:11.5px;font-weight:700;color:var(--bad);background:var(--bad-bg);border-radius:4px;padding:0 7px;line-height:1.7}
+.body .tl > li.ok .stg{color:var(--ok);background:transparent;border:1px solid var(--ok)}
+.body .tl dl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 10px;margin:0;font-size:13.5px;line-height:1.6}
+.body .tl dt{color:var(--muted);font-weight:600;font-size:12.5px}
+.body .tl dd{margin:0}
+.body .ids{display:inline-flex;gap:4px;flex-wrap:wrap}
+.body .ids a{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;color:var(--accent-ink);background:var(--accent-bg);
+  border-radius:4px;padding:0 6px;text-decoration:none;line-height:1.7}
+.body .ids a:hover{outline:1px solid var(--accent)}
+
+/* 뿌리 카드 — 같은 뿌리에서 나온 항목 묶음 */
+.body .roots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:4px 0 22px}
+.body .root{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;box-shadow:var(--shadow)}
+.body .root .rt{display:flex;gap:8px;align-items:baseline;justify-content:space-between;margin:0 0 6px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.body .root p{font-size:13.5px;line-height:1.65;margin:0;color:var(--ink-2)}
+
+/* 카드 — 겉면 = 한 줄 판정 + 넷, 근거는 안쪽에 접힘. 띠 색 = 상태 딱지 색 */
+.body details.item:has(> summary .st.bad){border-left-color:var(--bad)}
+.body details.item:has(> summary .st.bad) > summary b{color:var(--bad);background:var(--bad-bg)}
+.body details.item{scroll-margin-top:24px}
+.body details.item > p.verdict{margin:0;padding:10px 16px;border-top:1px solid var(--line-soft);
+  font-weight:600;font-size:14.5px;line-height:1.6;color:var(--ink);background:var(--zebra)}
+.body details.item > p.verdict::before{content:"판정";display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+  color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-right:8px;vertical-align:1px;background:var(--panel)}
+.body details.ev{margin:2px 16px 14px;border:1px dashed var(--line);border-radius:6px;background:var(--zebra)}
+.body details.ev > summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;
+  font-size:13px;font-weight:600;color:var(--muted)}
+.body details.ev > summary::-webkit-details-marker{display:none}
+.body details.ev > summary::before{content:"+";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;
+  border:1px solid var(--line);font-size:12px;line-height:1;color:var(--ink-2);background:var(--panel)}
+.body details.ev[open] > summary::before{content:"−"}
+.body details.ev > summary:hover{color:var(--ink)}
+.body details.ev > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.body details.ev > .kv{font-size:13.5px;padding:0 12px 4px;grid-template-columns:82px minmax(0,1fr)}
+.body details.ev > .kv dd{background:none}
+
+/* 부록 — 고칠 사람만 펼치는 덩이 */
+.body details.apx{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:0 0 10px}
+.body details.apx > summary{padding:11px 16px;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;gap:10px;align-items:center}
+.body details.apx > summary::-webkit-details-marker{display:none}
+.body details.apx > summary::before{content:"▸";color:var(--accent);font-size:12px}
+.body details.apx[open] > summary::before{content:"▾"}
+.body details.apx > summary small{font-weight:400;color:var(--muted);font-size:12.5px}
+.body details.apx > .in{padding:2px 16px 12px;border-top:1px solid var(--line-soft)}
+.body details.apx > .in h4{font-size:14px;margin:14px 0 6px}
+
+@media (max-width:640px){
+  .body a.brow{grid-template-columns:44px minmax(0,1fr);padding-left:16px}
+  .body a.brow .tags{grid-row:auto;grid-column:2;justify-content:flex-start;margin-top:4px}
+  .body ol.tl > li{grid-template-columns:20px minmax(0,1fr)}
+  .body .tl .when{grid-column:2;grid-row:1;text-align:left;padding:0 0 4px}
+  .body .tl .when b{display:inline;margin-right:6px}
+  .body .tl .dot{grid-column:1;grid-row:1 / span 2}
+  .body .tl .what{grid-column:2}
+  .body details.ev > .kv{grid-template-columns:1fr}
+}
+@media print{
+  .body details.ev,.body details.apx{break-inside:avoid}
+}
+
+/* 보드 칸 변형 · 남은 항목 칩 · 등재 딱지 · 표 행 바로가기 강조 */
+.st.ok{border-color:transparent;color:var(--ok);background:var(--ok-bg)}
+.body .lane.ok{--lane:var(--ok)}
+.body .lane.info{--lane:var(--accent)}
+.body details.item:has(> summary .st.ok){border-left-color:var(--ok)}
+.body details.item:has(> summary .st.ok) > summary b{color:var(--ok);background:var(--ok-bg)}
+.body .lane > .lrest{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 12px 20px}
+.body .lane > .lrest a{display:inline-flex;gap:6px;align-items:center;font-size:13px;line-height:1.5;color:var(--ink-2);
+  text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--panel)}
+.body .lane > .lrest a:hover{border-color:var(--lane);color:var(--ink)}
+.body .lane > .lrest a small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.body tr:target td{background:var(--ask-bg)}
+.body tr[id]{scroll-margin-top:24px}
+
+/* 2026-10-01 다듬기 — 카드로 건너왔을 때 어느 카드인지 · 보드 줄 화살 · 움직임 줄이기 */
+.body details.item:target{box-shadow:0 0 0 3px var(--accent-bg),var(--shadow)}
+.body a.brow .t::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;vertical-align:2px;
+  border-right:1.5px solid var(--muted);border-top:1.5px solid var(--muted);transform:rotate(45deg);opacity:0;transition:opacity .12s}
+.body a.brow:hover .t::after,.body a.brow:focus-visible .t::after{opacity:1}
+.body .cmp + .cmp{margin-top:-8px}
+@media (prefers-reduced-motion:reduce){.body a.brow .t::after{transition:none}}
+
+/* ===== 2026-10-01 강조 절제 — 색 물 들인 알약이 줄마다 서너 개씩(빨강·초록·청·앰버) 붙어 화면이 알록달록하던 것.
+   상태는 「색 점 + 보통 글자」로만 말하고, 색 바탕은 카드 왼쪽 띠·보드 칸 띠·흐름 점에만 남긴다. ===== */
+.st,.st.bad,.st.wait,.st.ok,.st.done{--c:var(--muted);display:inline-flex;align-items:center;gap:6px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink-2);font-weight:600}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:0 0 auto}
+.st.bad{--c:var(--bad)} .st.wait{--c:var(--ask)} .st.ok{--c:var(--ok)} .st.done{--c:var(--accent)}
+
+/* 수리 유무 — 알약 대신 표식 + 글자 */
+.body .fix,.body .fix.no{background:none;padding:0;color:var(--ink-2);font-weight:600}
+.body .fix::before{content:"✓ ";color:var(--ok)}
+.body .fix.no{color:var(--muted);font-weight:500}
+.body .fix.no::before{content:"– ";color:var(--muted)}
+
+/* 카드 번호 — 상태마다 색 바꾸지 않음(왼쪽 띠가 이미 말함) */
+.body details.item summary b,
+.body details.item:has(> summary .st.wait) summary b,
+.body details.item:has(> summary .st.bad) > summary b,
+.body details.item:has(> summary .st.ok) > summary b{color:var(--ink-2);background:var(--line-soft)}
+
+/* 보드 칸 머리 — 숫자와 띠만 칸 색, 칸 이름은 본문 글자색 */
+.body .lane > .lh{background:var(--panel);border-left-width:3px}
+.body .lane > .lh b{color:var(--ink)}
+
+/* 흐름 단계 딱지 — 바탕 없이 글자만 */
+.body .tl .stg{background:none;padding:0;color:var(--bad)}
+.body .tl > li.ok .stg{border:0;color:var(--ok)}
+
+/* 항목 링크 칩 — 청 바탕 대신 테두리 */
+.body .ids a{background:none;border:1px solid var(--line);color:var(--ink-2)}
+.body .ids a:hover{outline:0;border-color:var(--accent);color:var(--accent-ink)}
+
+/* 머리 갈래 딱지 — 색 판 대신 글자만 */
+.eyebrow{background:none;padding:0;color:var(--accent-ink)}
+
+/* 비교 막대 — 덜 두껍게, 틀린 값은 칸 바탕보다 조금 진한 회색 위에 */
+.body .cmp .b{height:10px;margin:4px 0}
+.body .cmp .v{top:-6px}
+
+/* 작은 글자에 --ask 를 쓸 때는 한 단 진한 --ask-ink */
+.body h3.ask{color:var(--ink)}
+.body h3.ask::before{color:var(--ask)}
+.body .kv dd b.warn{color:var(--ask-ink)}
+
+/* ===== 2026-10-01 색 두 가지로 — 남색·빨강·보라·초록이 한 화면에 다 나와 어지럽던 것.
+   빨강 = 산출이 깨짐(문제) · 남색 = 볼 것·할 것(대기·비용·주의·링크) · 회색 = 끝났거나 문제없음.
+   토큰 이름(--ask·--ok)은 그대로 두고 값만 남색·회색으로 돌렸다. ===== */
+.st.done{--c:var(--ok)}
+.body details.item:has(> summary .st.done){border-left-color:var(--ok)}
+.body .lane.info{--lane:var(--accent)}
+.body .fix::before{color:var(--ink-2)}
+/* 비교 막대 — 바른 값은 회색, 틀린 값(.warn)만 빨강 */
+.body .cmp .b i{background:var(--muted)}
+.body .cmp .b.warn i{background:var(--bad)}
+.body .mcard.fail .mb i{background:var(--bad)}
+.body .mcard.fail .mv{color:var(--bad)}
+.body .stat.warn{border-top-color:var(--bad)}
+.body .stat.warn b{color:var(--bad)}
+
+/* 빨강도 눅임(2026-10-01) — 채도를 낮춘 벽돌색. 띠는 3px 로 가늘게, 막대는 반투명으로 */
+.body details.item{border-left-width:3px}
+.body .cmp .b.warn i{opacity:.75}
+
+/* ===== 2026-10-01 남색 하나로 — 어떤 빨강도 남색과 어울리지 않아 빨강을 뺐다.
+   진한 남색(--bad = --accent) = 산출이 깨짐 · 연한 남색(--ask) = 비용·대기·주의 · 회색 = 끝남·문제없음.
+   연한 남색은 띠·점·막대에만, 그 칸의 숫자·글자는 한 단 진한 --ask-ink.
+   위의 「색 두 가지로」·「빨강도 눅임」 주석의 빨강은 이제 진한 남색으로 읽는다. ===== */
+.body .lane.cost > .lh .n,.body .lane.cost a.brow .id,.body .stat.warn b{color:var(--ask-ink)}
+.body .cmp .b.warn i{opacity:1}
+
+</style>
+</head>
+<body>
+<section class="doc">
+
+<header class="dhead">
+  <p class="eyebrow">문서 갈래</p>
+  <h1>문서 제목</h1>
+  <p class="meta">작성 기준 2026-00-00 · 대상 ○○ · 부가 정보</p>
+  <div class="legend">
+    <span>근거 등급</span>
+    <span><i class="grade real">실측</i> 산출·DB 를 실제로 열어 센 것</span>
+    <span><i class="grade struct">구조</i> 코드·픽스처로 확인, 실산출 재현 없음</span>
+    <span><i class="grade infer">추론</i> 다른 사례에서 미루어 본 것</span>
+    <span><i class="grade none">미확인</i> 못 찾은 것</span>
+  </div>
+</header>
+
+<nav class="chips" aria-label="절 바로가기">
+  <a href="#board">상태 보드</a>
+  <a href="#values">큰 값</a>
+  <a href="#flow">흐름</a>
+  <a href="#roots">뿌리</a>
+  <a href="#items">항목 N</a>
+  <a href="#not-defects">결함 아님</a>
+  <a href="#cautions">고칠 때 볼 것</a>
+  <a href="#ask">요청</a>
+  <a href="#appendix">부록</a>
+</nav>
+
+<article class="body">
+<p class="sub-lead">이 문서가 무엇인지 · 결론 한두 문장.</p>
+
+<!-- 상태 보드 — 항목 하나 = a.brow 한 줄. 영향별 칸: .lane.block(진한 남색) · .lane.cost(연한 남색) · .lane(회색) -->
+<h2 id="board">상태 보드 — 무엇이 남았나</h2>
+<div class="board">
+  <div class="lane block">
+    <p class="lh"><span class="n">1</span><b>산출이 멈추거나 틀어짐</b><span>칸 설명 한 줄</span></p>
+    <a class="brow" href="#x-1"><span class="id">X-1</span><span class="t">항목 제목</span><span class="x">무엇이 깨지나 한 줄</span><span class="tags"><i class="fix">참고 수리</i><i class="grade real">실측</i></span></a>
+  </div>
+  <div class="lane cost">
+    <p class="lh"><span class="n">1</span><b>비용만 듦</b><span>결과 산출에는 영향 없음</span></p>
+    <a class="brow" href="#x-2"><span class="id">X-2</span><span class="t">항목 제목</span><span class="x">무엇이 깨지나 한 줄</span><span class="tags"><i class="fix no">수리 없음</i><i class="grade struct">구조</i></span></a>
+  </div>
+  <!-- 줄로 펼칠 필요 없는 항목이 많은 칸(일치·정상·결함 아님)은 a.brow 대신 div.lrest 칩. 칸 색은 .ok(회색) · .info(남색) · 없음(회색) -->
+  <div class="lane ok">
+    <p class="lh"><span class="n">2</span><b>결함 아님</b><span>살펴봤으나 고칠 것 없음</span></p>
+    <div class="lrest"><a href="#t01">항목 이름 <small>12</small></a><a href="#t02">항목 이름 <small>3</small></a></div>
+  </div>
+</div>
+
+<!-- 큰 값 — 값이 크게 움직이는 것만, 셋 안쪽. 없으면 이 절을 뺀다. 막대 폭 = 큰 쪽을 100% 로 잡은 비율. 틀린 값 .b.warn 진한 남색 · 바른 값 회색 -->
+<h2 id="values">큰 값 — 지금과 바르게 셌을 때</h2>
+<div class="cmp">
+  <span class="lbl">지표 이름<small>지금 산출</small></span>
+  <div class="b warn"><i style="width:100%"></i><span class="v">273.5%</span></div>
+  <span class="lbl">지표 이름<small>바르게 셌을 때</small></span>
+  <div class="b"><i style="width:19%"></i><span class="v">51.6%</span></div>
+</div>
+
+<!-- 흐름 띠 — 순서가 있는 경우만(막힌 순서·단계 진행). 없으면 이 절을 뺀다. 끝난 단계는 li.ok -->
+<h2 id="flow">흐름 — 막힌 순서</h2>
+<ol class="tl">
+  <li><span class="when"><b>09-28</b>부가 정보</span><span class="dot"></span>
+    <div class="what"><p class="stop"><i class="stg">06단계</i>무엇이 일어났나</p>
+    <dl><dt>원인</dt><dd>한 줄</dd><dt>한 일</dt><dd>한 줄 <span class="ids"><a href="#x-1">X-1</a></span></dd></dl></div></li>
+  <li class="ok"><span class="when"><b>09-29</b>부가 정보</span><span class="dot"></span>
+    <div class="what"><p class="stop"><i class="stg">완주</i>결과</p></div></li>
+</ol>
+
+<!-- 뿌리 — 같은 뿌리 항목 묶음. 항목이 셋 이하면 이 절을 뺀다 -->
+<h2 id="roots">뿌리 — 같은 뿌리면 같이 고침</h2>
+<div class="roots">
+  <div class="root"><p class="rt">㉠ 뿌리 이름<span class="ids"><a href="#x-1">X-1</a></span></p><p>한두 문장.</p></div>
+  <div class="root"><p class="rt">㉡ 뿌리 이름<span class="ids"><a href="#x-2">X-2</a></span></p><p>한두 문장.</p></div>
+</div>
+
+<!-- 항목 카드 — 겉면 = 판정 + 넷. 근거는 details.ev 안에 접음.
+     딱지가 띠 색을 정한다: .st.bad 산출 깨짐(진한 남색) · .st.wait 조치 대기(연한 남색) · .st.ok 반영·등재(회색) · .st.done 끝남·일치(회색) · .st 잠복·중립(회색) -->
+<h2 id="items">항목 N</h2>
+
+<details class="item" id="x-1" open><summary><b>X-1</b> 항목 제목 <span class="st bad">상태</span></summary>
+<p class="verdict">독자가 알아야 할 판정 한 줄</p>
+<dl class="kv">
+<dt>무엇</dt><dd>쉬운 말 한 줄<br>둘째 줄</dd>
+<dt>위치</dt><dd>담당자 문서 = 파일:줄 + 코드 몇 줄 · 팀보고 = 단계·게이트 이름까지</dd>
+<dt>깨지는 것</dt><dd>최종 산출이 어떻게 되나 · 숫자는 <b>28</b></dd>
+<dt>지금 상태</dt><dd>고쳐졌나 · 어디에 반영됐나</dd>
+</dl>
+<details class="ev"><summary>근거 · 참고 수리 · 대조 <i class="grade real">실측</i></summary>
+<dl class="kv">
+<dt>확인</dt><dd>센 값 · 재현 결과 <i class="grade real">실측</i></dd>
+<dt>못 정한 것</dt><dd>확인 못 한 것은 지우지 않고 여기에 <i class="grade none">미확인</i></dd>
+</dl></details>
+</details>
+
+<details class="item" id="x-2" open><summary><b>X-2</b> 항목 제목 <span class="st wait">상태</span></summary>
+<p class="verdict">판정 한 줄</p>
+<dl class="kv">
+<dt>무엇</dt><dd>…</dd>
+<dt>위치</dt><dd>…</dd>
+<dt>깨지는 것</dt><dd>…</dd>
+<dt>지금 상태</dt><dd>…</dd>
+</dl>
+<details class="ev"><summary>근거 <i class="grade struct">구조</i></summary>
+<dl class="kv"><dt>확인</dt><dd>…</dd></dl></details>
+</details>
+
+<!-- 결함 아님 — 보드 .lrest 칩이 tr id 로 건너온다. 건너오면 그 행이 옅은 남색으로 강조된다 -->
+<h2 id="not-defects">결함 아님</h2>
+<div class="tw"><table>
+<thead><tr><th>항목</th><th>왜 결함이 아닌가</th><th class="num">건수</th></tr></thead>
+<tbody>
+<tr id="t01"><td>항목 이름</td><td>한 줄</td><td class="num">12</td></tr>
+<tr id="t02"><td>항목 이름</td><td>한 줄</td><td class="num">3</td></tr>
+</tbody></table></div>
+
+<h2 id="cautions">고칠 때 꼭 볼 것</h2>
+<ol>
+<li><b>요점 한 문장.</b> 이유와 하지 말아야 할 것.</li>
+</ol>
+
+<h2 id="ask">요청</h2>
+<h3 class="ask">요청</h3>
+<ol>
+<li>상대가 해 줄 수 있는 것만.</li>
+</ol>
+
+<!-- 부록 — 고칠 사람만 펼치는 덩이. 조사 범위·명령·스크립트·산출 근거 표 -->
+<h2 id="appendix">부록</h2>
+<details class="apx"><summary>A. 부록 제목 <small>짧은 설명</small></summary><div class="in">
+<p>본문.</p>
+<pre><code>고정폭 명령·스크립트</code></pre>
+<p class="note">곁들이는 단서·주의.</p>
+</div></details>
+
+</article>
+</section>
+<script>
+/* 목차 — 지금 읽는 절을 왼쪽 목차에 표시(a.on). 인쇄할 때는 접힌 카드·근거·부록을 모두 펼친다. */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.chips a[href^="#"]'));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function () {
+      var cur = null;
+      heads.forEach(function (h) { if (h && h.getBoundingClientRect().top < window.innerHeight * 0.35) cur = h.id; });
+      links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + cur); });
+    }, { rootMargin: '0px 0px -60% 0px' });
+    heads.forEach(function (h) { if (h) io.observe(h); });
+  }
+  var closed = [];
+  window.addEventListener('beforeprint', function () {
+    closed = Array.prototype.filter.call(document.querySelectorAll('details:not([open])'), function (d) { d.open = true; return true; });
+  });
+  window.addEventListener('afterprint', function () { closed.forEach(function (d) { d.open = false; }); });
+})();
+</script>
+</body>
+</html>

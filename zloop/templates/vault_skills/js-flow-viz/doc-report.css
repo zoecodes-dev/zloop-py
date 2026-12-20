@@ -1,0 +1,684 @@
+/* ===== 보고서 CSS — 고객 회신요청·팀원 공유 문서의 기준 양식.
+   이 파일이 원본이다. 산출물에 직접 적지 말고 DOC-CSS:report 자리표만 남긴 뒤
+   build_doc.py 로 조립한다. doc-base.css 와는 다른 언어다(팔레트·서체·다크모드 별도).
+   서체는 고딕 하나(본문·표·카드 같은 서체). 넓은 화면은 왼쪽 목차 + 본문 두 단.
+   웹폰트를 쓰므로 인터넷이 없으면 시스템 대체 서체로 떨어진다. ===== */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+/* 팔레트 — 2026-10-01 정리: 바탕 쪽 흰 회색 8개 → 하나(--paper 와 같은 값을 --panel·--zebra·--thead·--quote-bg·--code-bg·--ok-bg 가 공유),
+   옅은 선 --line-soft → --line 과 같은 값, 중간 회색 셋(--ink-2·--muted·--ok) → 하나. 토큰 이름은 그대로.
+   그 전 바꿈: 누런 회녹 바탕 + 청록·앰버·벽돌·풀색 네 색이 다 진하던 것을
+   찬 회색 바탕 + 남색 하나로. 상태 색은 남색 하나를 진하기로만 가름(맨 아래 「남색 하나로」). */
+:root{--paper:#F7F8FA;--panel:#F7F8FA;--ink:#161B26;--ink-2:#555D6D;--muted:#555D6D;--accent:#345197;--accent-ink:#26408A;--accent-bg:#EBF0FA;--ask:#A9B7D9;--ask-ink:#5F6F96;--ask-bg:#F0F2F8;--line:#DCE1E8;--line-soft:#DCE1E8;--code-bg:#F7F8FA;--quote-bg:#F7F8FA;--thead:#F7F8FA;--zebra:#F7F8FA;--bad:#345197;--bad-bg:#EBF0FA;--ok:#555D6D;--ok-bg:#F7F8FA;--shadow:0 1px 2px rgba(22,27,38,.05),0 2px 8px rgba(22,27,38,.04)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--paper:#171B23;--panel:#171B23;--ink:#E6E9EF;--ink-2:#A9B0BD;--muted:#A9B0BD;--accent:#8FA9E8;--accent-ink:#A9BEF0;--accent-bg:#1D2A45;--ask:#4A5A80;--ask-ink:#8E9CC0;--ask-bg:#1C2230;--line:#2B313D;--line-soft:#2B313D;--code-bg:#171B23;--quote-bg:#171B23;--thead:#171B23;--zebra:#171B23;--bad:#8FA9E8;--bad-bg:#1D2A45;--ok:#A9B0BD;--ok-bg:#171B23;--shadow:none}
+}
+:root[data-theme="dark"]{--paper:#171B23;--panel:#171B23;--ink:#E6E9EF;--ink-2:#A9B0BD;--muted:#A9B0BD;--accent:#8FA9E8;--accent-ink:#A9BEF0;--accent-bg:#1D2A45;--ask:#4A5A80;--ask-ink:#8E9CC0;--ask-bg:#1C2230;--line:#2B313D;--line-soft:#2B313D;--code-bg:#171B23;--quote-bg:#171B23;--thead:#171B23;--zebra:#171B23;--bad:#8FA9E8;--bad-bg:#1D2A45;--ok:#A9B0BD;--ok-bg:#171B23;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-size:15.5px;line-height:1.75;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+
+/* 탭 머리 — 여러 문서를 한 파일에 담을 때 */
+.bar{position:sticky;top:0;z-index:9;background:var(--paper);
+  border-bottom:1px solid var(--line);padding:0 20px}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 0}
+.brand{font-weight:700;font-size:14px;letter-spacing:.02em;margin-right:auto;color:var(--ink)}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.08em}
+.tab{font-family:inherit;display:flex;align-items:center;gap:8px;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  border-radius:6px;padding:7px 12px;font-size:13.5px;cursor:pointer}
+.tab:hover{border-color:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected="true"] .tno,.tab[aria-selected="true"] .tcnt{color:#fff;border-color:rgba(255,255,255,.45)}
+.tno{font-weight:700;font-size:12px;color:var(--accent)}
+.tlabel{font-weight:600}
+.tcnt{font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:1px 7px;color:var(--muted)}
+
+/* 판 — 좁은 화면은 한 단(머리 → 목차 칩 → 본문), 넓은 화면은 목차가 왼쪽에 붙어 따라온다 */
+.doc{max-width:1180px;margin:0 auto;padding:40px 16px 96px;display:grid;grid-template-columns:minmax(0,1fr)}
+.doc[hidden]{display:none}
+.dhead{padding-bottom:22px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent-ink);
+  background:var(--accent-bg);border-radius:4px;padding:2px 8px;margin:0 0 12px}
+.dhead h1{font-weight:700;font-size:28px;line-height:1.38;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.meta{font-size:13px;line-height:1.65;color:var(--muted);margin:12px 0 0}
+.meta code{font-size:.9em}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0 16px;margin:0 0 8px;border-bottom:1px solid var(--line-soft)}
+.chips a{font-size:12.5px;line-height:1.4;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);
+  border-radius:99px;padding:4px 11px;background:var(--panel)}
+.chips a:hover{color:var(--accent-ink);border-color:var(--accent)}
+.chips a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 찾기·검토 내보내기 — 목차 아래라 늘 보임(오너 1012) */
+.chips .find{flex-basis:100%;display:flex;flex-direction:column;gap:8px;margin:14px 0 0;padding:14px 0 0 12px;border-top:1px solid var(--line-soft)}
+.chips .find input[type=search]{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box}
+.chips .find .fl{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.chips .find span{font-size:12.5px;color:var(--muted)}
+.chips .find button{font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;border:0;border-radius:8px;background:var(--accent);color:var(--paper);cursor:pointer}
+.chips .find button:hover{filter:brightness(1.1)}
+.body .prevrv[id],.body .tcard,.body .iss{scroll-margin-top:16px}
+.body .iss{margin:4px 0 14px}
+.body .iss > .lbl{font-size:12px;font-weight:700;color:var(--ask-ink);margin:0 0 6px}
+.body .iss{background:var(--ask-bg);border-radius:8px;padding:10px 14px}
+.body .iss > ol{margin:0;padding-left:20px;font-size:13px;line-height:1.6}
+.body .iss > ol > li{margin:0 0 10px}
+.body .iss .was small{color:var(--muted);font-size:12px}
+.body .iss .now{margin:4px 0 0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--panel);border-radius:0 6px 6px 0}
+.body .iss .now .lbl{display:block;font-size:11.5px;font-weight:700;color:var(--accent-ink)}
+.body .iss .now ul{margin:2px 0 0;padding-left:16px}
+.body .iss .now li{margin:2px 0}
+.body .iss .now a.tleaf{font-size:11px;padding:0 7px;margin-left:4px}
+.body .iss .none{margin:0;color:var(--ink-2);font-size:12.5px}
+/* 요약 표 대표 TC — 번호는 title 로만, 강조 낮춤 */
+.body .tw a.tleaf.sumtc,.body .ask a.tleaf.sumtc{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;margin:1px 2px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--accent-ink);text-decoration:none}
+.body .tw a.tleaf.sumtc:hover,.body .ask a.tleaf.sumtc:hover{border-color:var(--accent)}
+.body .tw a.tleaf.sumtc.left{color:var(--ink-2);border-style:dashed}
+/* 시험 조건 상자 — 눌러서 펼침 */
+/* details.item summary 꾸밈이 안쪽 접기까지 덮음 — 여기서 걷어냄 */
+.body .tree details.tnode > summary,.body .pv details.old > summary{display:block;font-size:inherit;font-weight:400;line-height:inherit;padding:0;cursor:pointer;list-style:none}
+.body .tree details.tnode > summary::after,.body .pv details.old > summary::after{content:none}
+.body .tree details.tnode > summary:hover,.body .pv details.old > summary:hover{background:none}
+.body .pv details.old > summary{font-size:12.5px;color:var(--accent-ink);margin:6px 0 2px}
+.body .pv details.old > summary::-webkit-details-marker{display:none}
+.body .pv details.old > summary::before{content:"▸ "}
+.body .pv details.old[open] > summary::before{content:"▾ "}
+.body .pv > small{font-size:12px;color:var(--muted)}
+.body .tree details.tnode > summary::-webkit-details-marker{display:none}
+.body .tree details.tnode .peek{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--ink);margin-top:2px}
+.body .blist details.tnode .peek{display:block;-webkit-line-clamp:unset}
+.body .tree details.tnode{cursor:pointer;transition:border-color .15s}
+.body .tree details.tnode:hover{border-color:var(--accent)}
+.body .tree details.tnode .more{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--accent-ink)}
+.body .tree details.tnode .more::after{content:" ▸"}
+.body .tree details.tnode[open] .more::after{content:" ▾"}
+.body .tree details.tnode > :not(summary){display:none}
+.body .tree details.tnode[open]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.body .tree .tpanel{margin:14px 0 0;padding:14px 18px;border:1px solid var(--accent);border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.65}
+.body .tree .tpanel > .lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.body .tree .tpanel dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
+.body .tree .tpanel dt{font-size:12px;font-weight:700;color:var(--muted);padding-top:2px}
+.body .tree .tpanel dd{margin:0}
+.body .tree .tpanel small{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-2)}
+@media print{.body .tree details.tnode > :not(summary){display:block}.body .tree .tpanel{display:none}}
+.body .fbk p,.body .fbk ol{font-size:13px;line-height:1.6}
+.body .fbk li{margin:0 0 8px}
+.body .fbk small{font-size:12px}
+
+@media (min-width:1080px){
+  .doc{grid-template-columns:200px minmax(0,1fr);column-gap:56px;padding:48px 28px 120px}
+  .dhead{grid-column:2;grid-row:1;max-width:840px}
+  .chips{grid-column:1;grid-row:1 / span 2;position:sticky;top:24px;align-self:start;
+    flex-direction:column;flex-wrap:nowrap;gap:0;padding:28px 0 0;margin:0;border:0;
+    max-height:calc(100vh - 48px);overflow-y:auto}
+  .chips::before{content:"목차";font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin:0 0 8px 12px}
+  .chips a{border:0;border-left:2px solid var(--line);border-radius:0;background:none;padding:6px 0 6px 12px;
+    font-size:13px;color:var(--muted)}
+  .chips a:hover{border-left-color:var(--accent);color:var(--accent-ink)}
+  .chips a.on{border-left-color:var(--accent);color:var(--ink);font-weight:600}
+  .body{grid-column:2;grid-row:2;max-width:840px;padding-top:12px}
+}
+
+/* 본문 */
+.body h2{font-weight:700;font-size:21px;line-height:1.45;letter-spacing:-.005em;margin:52px 0 14px;
+  scroll-margin-top:24px;text-wrap:balance}
+.body h2::before{content:"";display:block;width:32px;height:3px;border-radius:2px;background:var(--accent);margin:0 0 14px}
+.body h3{font-weight:700;font-size:16px;margin:30px 0 10px;color:var(--ink);scroll-margin-top:24px}
+.body h3.ask{color:var(--ask)}
+.body h3.ask::before{content:"✓ ";font-weight:700}
+.body p{margin:0 0 14px;color:var(--ink-2)}
+.body p b,.body li b{color:var(--ink)}
+.body hr{border:0;border-top:1px dashed var(--line);margin:36px 0}
+.body ul,.body ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2)}
+.body li{margin:6px 0;padding-left:2px}
+.body li::marker{color:var(--accent);font-weight:600}
+.body p.sub-lead{font-size:17px;line-height:1.7;color:var(--ink);margin:6px 0 22px}
+
+blockquote{margin:0 0 16px;padding:12px 16px;background:var(--quote-bg);
+  border-left:3px solid var(--accent);border-radius:0 6px 6px 0}
+blockquote p{margin:0 0 8px;font-size:15px}
+blockquote p:last-child{margin:0}
+code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.85em;background:var(--code-bg);
+  border-radius:4px;padding:1px 5px;word-break:normal;overflow-wrap:anywhere}
+del{color:var(--muted)}
+.body p.note{background:var(--ask-bg);border-left:3px solid var(--ask);padding:11px 15px;margin:16px 0;border-radius:0 6px 6px 0;color:var(--ink)}
+.body a.xref{color:var(--accent-ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+.body a.xref:hover{border-bottom-color:var(--accent)}
+.body pre{background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;margin:14px 0}
+.body pre code{background:none;padding:0;font-size:13px;line-height:1.6;white-space:pre;overflow-wrap:normal}
+
+/* 표 — 낱말 단위로 꺾고 줄무늬로 행을 가른다 */
+.tw{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top;min-width:64px}
+thead th{background:var(--thead);font-weight:600;font-size:12.5px;color:var(--muted);letter-spacing:.02em;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{font-variant-numeric:tabular-nums}
+td code{font-size:.82em}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* 요약 타일 — 문서 머리에 수치 몇 개를 한 줄로. .warn 은 진한 남색(맨 아래 「남색 하나로」) */
+.body .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 28px}
+.body .stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;
+  padding:14px 16px 13px;box-shadow:var(--shadow)}
+.body .stat.warn{border-top-color:var(--ask)}
+.body .stat b{display:block;font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em;
+  color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.body .stat span{display:block;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.body .stat.warn b{color:var(--ask)}
+
+/* 상태 딱지 — 기본=중립 · .done=끝남 · .wait=결정·조치 대기 */
+.st{display:inline-block;font-size:11.5px;font-weight:600;line-height:1.5;border-radius:99px;padding:1px 9px;
+  white-space:nowrap;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.st.done{border-color:transparent;color:var(--accent-ink);background:var(--accent-bg)}
+.st.wait{border-color:transparent;color:var(--ask);background:var(--ask-bg)}
+
+/* 항목 카드 — 결함·판단 항목 하나 = details.item 하나. 왼쪽 띠 색 = 상태 딱지 색 */
+.body details.item{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);
+  border-radius:8px;margin:0 0 14px;box-shadow:var(--shadow);overflow:hidden}
+.body details.item:has(> summary .st.wait){border-left-color:var(--ask)}
+.body details.item:has(> summary .st.done){border-left-color:var(--accent)}
+.body details.item summary{font-weight:600;font-size:15.5px;line-height:1.5;padding:13px 16px;cursor:pointer;
+  list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.body details.item summary::-webkit-details-marker{display:none}
+.body details.item summary::after{content:"";order:9;width:7px;height:7px;flex:0 0 auto;margin-left:4px;
+  border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg)}
+.body details.item:not([open]) summary::after{transform:rotate(-45deg)}
+.body details.item summary:hover{background:var(--zebra)}
+.body details.item summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.body details.item summary b{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:500;
+  color:var(--accent-ink);background:var(--accent-bg);border-radius:4px;padding:1px 7px;flex:0 0 auto}
+.body details.item:has(> summary .st.wait) summary b{color:var(--ask);background:var(--ask-bg)}
+.body details.item summary .st{margin-left:auto}
+/* 카드 안은 짧은 줄·한 줄 한 가지 */
+.body .kv{display:grid;grid-template-columns:94px minmax(0,1fr);gap:0;margin:0;padding:2px 16px 8px;
+  border-top:1px solid var(--line-soft);font-size:14.5px;line-height:1.7}
+.body .kv dt{font-size:12.5px;font-weight:600;color:var(--muted);padding:11px 18px 10px 0;line-height:1.7;
+  border-bottom:1px solid var(--line-soft)}
+.body .kv dd{margin:0;padding:10px 0;color:var(--ink);border-bottom:1px solid var(--line-soft)}
+.body .kv dt:nth-last-of-type(1),.body .kv dd:last-child{border-bottom:0}
+.body .kv dd b{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.body .kv dd b.warn{color:var(--ask)}
+.body .kv dd .arrow{color:var(--muted);padding:0 4px}
+/* 칸 안 작은 셈표 — 숫자 오른쪽 정렬, 합계 줄 위 선 */
+.body .kv table.mini{width:auto;min-width:240px;font-size:13.5px;margin:4px 0 0;border:0}
+.body .kv table.mini td{padding:2px 12px 2px 0;border:0;min-width:0;background:none}
+.body .kv table.mini td.num{text-align:right}
+.body .kv table.mini tr.sum td{border-top:1px solid var(--line);padding-top:4px;font-weight:700}
+.body .kv dd>ol,.body .kv dd>ul{margin:4px 0 0}
+.body .kv dd>pre{margin:4px 0 0}
+.body .kv dd>.tw{margin:8px 0 0}
+
+/* 비교 막대 — 지금 값과 바뀐 값을 한 쌍으로. 바른 값 회색 · .warn 진한 남색(맨 아래) */
+.body .cmp{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;align-items:center;margin:0 0 18px;
+  padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.body .cmp .lbl{font-weight:600;line-height:1.4}
+.body .cmp .lbl small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.body .cmp > .b{grid-column:2}
+.body .cmp .b{position:relative;height:14px;width:70%;background:var(--line-soft);border-radius:3px;margin:2px 0}
+.body .cmp .b i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.body .cmp .b.warn i{background:var(--ask)}
+.body .cmp .v{position:absolute;left:calc(100% + 10px);top:-4px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* 지표 카드 — 지표 하나 = .mcard 하나. 구획은 h3, 카드는 .mgrid 안에.
+   .mh 머리(번호·이름·상태 딱지) · .mv 지금 값+목표 · .mb 막대(i=지금, s=목표 눈금) · dl 분자/분모.
+   .fail 은 진한 남색(목표 미달) */
+.body .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin:0 0 22px}
+.body .mcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px 13px;box-shadow:var(--shadow)}
+.body .mcard .mh{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.4}
+.body .mcard .mh b{color:var(--accent-ink);font-size:11.5px}
+.body .mcard .mh .st{margin-left:auto}
+.body .mcard .mv{font-size:24px;font-weight:700;line-height:1.2;margin:7px 0 0;font-variant-numeric:tabular-nums}
+.body .mcard .mv small{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
+.body .mcard .mb{position:relative;height:6px;background:var(--line-soft);border-radius:3px;margin:8px 0 10px}
+.body .mcard .mb i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.body .mcard.fail .mb i{background:var(--ask)}
+.body .mcard.fail .mv{color:var(--ask)}
+.body .mcard .mb s{position:absolute;top:-3px;width:2px;height:12px;margin-left:-1px;background:var(--ink)}
+.body .mcard dl{display:grid;grid-template-columns:30px 1fr;gap:3px 8px;margin:0;font-size:12.5px;line-height:1.55}
+.body .mcard dt{color:var(--muted);font-weight:600}
+.body .mcard dd{margin:0}
+.body .mcard dd b{font-variant-numeric:tabular-nums}
+.body .mcard p.mx{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+
+@media (max-width:640px){
+  .dhead h1{font-size:23px}
+  .body .cmp{grid-template-columns:1fr}.body .cmp > .b{grid-column:auto;width:62%}
+  .body .kv{grid-template-columns:1fr;gap:0}
+  .body .kv dt{border-bottom:0;padding:10px 0 0}
+  .body .stat b{font-size:26px}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .bar{position:static}.doc[hidden]{display:block}
+  .doc{display:block;max-width:none;padding:0}
+  .chips{display:none}
+  .body{max-width:none}
+  .body details.item,.tw,.body .stat{box-shadow:none;break-inside:avoid}
+  .body h2{break-after:avoid}
+}
+/* ===== v3 추가 — 상태 보드 · 흐름 띠 · 뿌리 카드 · 한 줄 판정 · 접힌 근거 · 근거 등급 딱지 ===== */
+/* --bad·--ok 는 맨 위 팔레트에 합침 */
+
+.st.bad{border-color:transparent;color:var(--bad);background:var(--bad-bg)}
+.grade,.fix,.stg{font-style:normal}
+.body details.ev > summary::after{content:none}
+.body details.ev > summary:hover{background:none}
+
+/* 근거 등급 — 색만이 아니라 앞 기호로도 갈린다. 실측 ● · 구조 ◐ · 추론 ○ · 미확인 ? */
+.grade{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;line-height:1.6;
+  border-radius:4px;padding:0 6px;white-space:nowrap;border:1px solid;vertical-align:1px}
+.grade::before{font-size:9px}
+.grade.real{border-color:var(--ink);color:var(--ink)}
+.grade.real::before{content:"●"}
+.grade.struct{border-color:var(--ink-2);color:var(--ink-2)}
+.grade.struct::before{content:"◐"}
+.grade.infer{border-style:dashed;border-color:var(--muted);color:var(--muted)}
+.grade.infer::before{content:"○"}
+.grade.none{border-style:dotted;border-color:var(--muted);color:var(--muted)}
+.grade.none::before{content:"?";font-size:10px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.legend > span{display:inline-flex;gap:6px;align-items:center}
+
+/* 상태 보드 — 항목 하나 = 한 줄, 영향별 칸으로 묶음. 첫 화면에서 끝나게 */
+.body .board{display:grid;gap:12px;margin:4px 0 30px}
+.body .lane{--lane:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;box-shadow:var(--shadow)}
+.body .lane.block{--lane:var(--bad)}
+.body .lane.cost{--lane:var(--ask)}
+.body .lane > .lh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;padding:10px 16px;
+  border-left:4px solid var(--lane);border-bottom:1px solid var(--line-soft);background:var(--zebra)}
+.body .lane > .lh b{font-size:14.5px;color:var(--lane)}
+.body .lane > .lh .n{font-size:20px;font-weight:700;line-height:1;color:var(--lane);font-variant-numeric:tabular-nums}
+.body .lane > .lh span{font-size:12.5px;color:var(--muted)}
+.body a.brow{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;
+  padding:10px 16px 10px 20px;color:inherit;text-decoration:none;border-top:1px solid var(--line-soft)}
+.body .lh + a.brow{border-top:0}
+.body a.brow:hover{background:var(--zebra)}
+.body a.brow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.body a.brow .id{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:600;color:var(--lane)}
+.body .lane:not(.block):not(.cost):not(.ok):not(.info) a.brow .id{color:var(--ink-2)}
+.body a.brow .t{font-weight:600;font-size:14.5px;line-height:1.5}
+.body a.brow .x{grid-column:2;font-size:13px;color:var(--muted);line-height:1.55}
+.body a.brow .tags{grid-row:1 / span 2;grid-column:3;display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;align-self:center}
+.body .fix{font-size:11.5px;font-weight:600;white-space:nowrap;color:var(--ok);background:var(--ok-bg);border-radius:4px;padding:0 7px;line-height:1.7}
+.body .fix.no{color:var(--muted);background:var(--line-soft)}
+
+/* 흐름 띠 — 막힌 순서. 왼쪽 때, 가운데 점·선, 오른쪽 내용 */
+.body ol.tl{list-style:none;padding:0;margin:4px 0 18px}
+.body ol.tl > li{display:grid;grid-template-columns:112px 20px minmax(0,1fr);gap:0 12px;margin:0;padding:0 0 14px}
+.body ol.tl > li::marker{content:none}
+.body .tl .when{font-size:12.5px;line-height:1.5;color:var(--muted);text-align:right;padding-top:9px}
+.body .tl .when b{display:block;font-size:13.5px;color:var(--ink)}
+.body .tl .dot{position:relative}
+.body .tl .dot::before{content:"";position:absolute;left:9px;top:0;bottom:-14px;width:2px;background:var(--line)}
+.body .tl > li:first-child .dot::before{top:14px}
+.body .tl > li:last-child .dot::before{bottom:auto;height:14px}
+.body .tl .dot::after{content:"";position:absolute;left:3px;top:12px;width:14px;height:14px;border-radius:50%;
+  background:var(--panel);border:3px solid var(--bad)}
+.body .tl > li.ok .dot::after{background:var(--ok);border-color:var(--ok)}
+.body .tl .what{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px 10px;box-shadow:var(--shadow)}
+.body .tl > li.ok .what{border-color:var(--ok)}
+.body .tl .stop{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:baseline;font-weight:600;font-size:14.5px;line-height:1.55;margin:0 0 4px}
+.body .tl .stg{font-size:11.5px;font-weight:700;color:var(--bad);background:var(--bad-bg);border-radius:4px;padding:0 7px;line-height:1.7}
+.body .tl > li.ok .stg{color:var(--ok);background:transparent;border:1px solid var(--ok)}
+.body .tl dl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 10px;margin:0;font-size:13.5px;line-height:1.6}
+.body .tl dt{color:var(--muted);font-weight:600;font-size:12.5px}
+.body .tl dd{margin:0}
+.body .ids{display:inline-flex;gap:4px;flex-wrap:wrap}
+.body .ids a{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;color:var(--accent-ink);background:var(--accent-bg);
+  border-radius:4px;padding:0 6px;text-decoration:none;line-height:1.7}
+.body .ids a:hover{outline:1px solid var(--accent)}
+
+/* 뿌리 카드 — 같은 뿌리에서 나온 항목 묶음 */
+.body .roots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:4px 0 22px}
+.body .root{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;box-shadow:var(--shadow)}
+.body .root .rt{display:flex;gap:8px;align-items:baseline;justify-content:space-between;margin:0 0 6px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.body .root p{font-size:13.5px;line-height:1.65;margin:0;color:var(--ink-2)}
+
+/* 카드 — 겉면 = 한 줄 판정 + 넷, 근거는 안쪽에 접힘. 띠 색 = 상태 딱지 색 */
+.body details.item:has(> summary .st.bad){border-left-color:var(--bad)}
+.body details.item:has(> summary .st.bad) > summary b{color:var(--bad);background:var(--bad-bg)}
+.body details.item{scroll-margin-top:24px}
+.body details.item > p.verdict{margin:0;padding:10px 16px;border-top:1px solid var(--line-soft);
+  font-weight:600;font-size:14.5px;line-height:1.6;color:var(--ink);background:var(--zebra)}
+.body details.item > p.verdict::before{content:"판정";display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+  color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-right:8px;vertical-align:1px;background:var(--panel)}
+.body details.ev{margin:2px 16px 14px;border:1px dashed var(--line);border-radius:6px;background:var(--zebra)}
+.body details.ev > summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;
+  font-size:13px;font-weight:600;color:var(--muted)}
+.body details.ev > summary::-webkit-details-marker{display:none}
+.body details.ev > summary::before{content:"+";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;
+  border:1px solid var(--line);font-size:12px;line-height:1;color:var(--ink-2);background:var(--panel)}
+.body details.ev[open] > summary::before{content:"−"}
+.body details.ev > summary:hover{color:var(--ink)}
+.body details.ev > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.body details.ev > .kv{font-size:13.5px;padding:0 12px 4px;grid-template-columns:82px minmax(0,1fr)}
+.body details.ev > .kv dd{background:none}
+
+/* 부록 — 고칠 사람만 펼치는 덩이 */
+.body details.apx{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:0 0 10px}
+.body details.apx > summary{padding:11px 16px;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;gap:10px;align-items:center}
+.body details.apx > summary::-webkit-details-marker{display:none}
+.body details.apx > summary::before{content:"▸";color:var(--accent);font-size:12px}
+.body details.apx[open] > summary::before{content:"▾"}
+.body details.apx > summary small{font-weight:400;color:var(--muted);font-size:12.5px}
+.body details.apx > .in{padding:2px 16px 12px;border-top:1px solid var(--line-soft)}
+.body details.apx > .in h4{font-size:14px;margin:14px 0 6px}
+
+@media (max-width:640px){
+  .body a.brow{grid-template-columns:44px minmax(0,1fr);padding-left:16px}
+  .body a.brow .tags{grid-row:auto;grid-column:2;justify-content:flex-start;margin-top:4px}
+  .body ol.tl > li{grid-template-columns:20px minmax(0,1fr)}
+  .body .tl .when{grid-column:2;grid-row:1;text-align:left;padding:0 0 4px}
+  .body .tl .when b{display:inline;margin-right:6px}
+  .body .tl .dot{grid-column:1;grid-row:1 / span 2}
+  .body .tl .what{grid-column:2}
+  .body details.ev > .kv{grid-template-columns:1fr}
+}
+@media print{
+  .body details.ev,.body details.apx{break-inside:avoid}
+}
+
+/* 보드 칸 변형 · 남은 항목 칩 · 등재 딱지 · 표 행 바로가기 강조 */
+.st.ok{border-color:transparent;color:var(--ok);background:var(--ok-bg)}
+.body .lane.ok{--lane:var(--ok)}
+.body .lane.info{--lane:var(--accent)}
+.body details.item:has(> summary .st.ok){border-left-color:var(--ok)}
+.body details.item:has(> summary .st.ok) > summary b{color:var(--ok);background:var(--ok-bg)}
+.body .lane > .lrest{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 12px 20px}
+.body .lane > .lrest a{display:inline-flex;gap:6px;align-items:center;font-size:13px;line-height:1.5;color:var(--ink-2);
+  text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--panel)}
+.body .lane > .lrest a:hover{border-color:var(--lane);color:var(--ink)}
+.body .lane > .lrest a small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.body tr:target td{background:var(--ask-bg)}
+.body tr[id]{scroll-margin-top:24px}
+
+/* 2026-10-01 다듬기 — 카드로 건너왔을 때 어느 카드인지 · 보드 줄 화살 · 움직임 줄이기 */
+.body details.item:target{box-shadow:0 0 0 3px var(--accent-bg),var(--shadow)}
+.body a.brow .t::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;vertical-align:2px;
+  border-right:1.5px solid var(--muted);border-top:1.5px solid var(--muted);transform:rotate(45deg);opacity:0;transition:opacity .12s}
+.body a.brow:hover .t::after,.body a.brow:focus-visible .t::after{opacity:1}
+.body .cmp + .cmp{margin-top:-8px}
+@media (prefers-reduced-motion:reduce){.body a.brow .t::after{transition:none}}
+
+/* ===== 2026-10-01 강조 절제 — 색 물 들인 알약이 줄마다 서너 개씩(빨강·초록·청·앰버) 붙어 화면이 알록달록하던 것.
+   상태는 「색 점 + 보통 글자」로만 말하고, 색 바탕은 카드 왼쪽 띠·보드 칸 띠·흐름 점에만 남긴다. ===== */
+.st,.st.bad,.st.wait,.st.ok,.st.done{--c:var(--muted);display:inline-flex;align-items:center;gap:6px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink-2);font-weight:600}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:0 0 auto}
+.st.bad{--c:var(--bad)} .st.wait{--c:var(--ask)} .st.ok{--c:var(--ok)} .st.done{--c:var(--accent)}
+/* 표 안 미반영·미달만 속 채움 — 반영과 같은 색이라 안 보임(1012) */
+.body td .st.bad{background:var(--bad);border-color:var(--bad);color:var(--panel)}
+.body td .st.bad::before{background:var(--panel)}
+
+/* 수리 유무 — 알약 대신 표식 + 글자 */
+.body .fix,.body .fix.no{background:none;padding:0;color:var(--ink-2);font-weight:600}
+.body .fix::before{content:"✓ ";color:var(--ok)}
+.body .fix.no{color:var(--muted);font-weight:500}
+.body .fix.no::before{content:"– ";color:var(--muted)}
+
+/* 카드 번호 — 상태마다 색 바꾸지 않음(왼쪽 띠가 이미 말함) */
+.body details.item summary b,
+.body details.item:has(> summary .st.wait) summary b,
+.body details.item:has(> summary .st.bad) > summary b,
+.body details.item:has(> summary .st.ok) > summary b{color:var(--ink-2);background:var(--line-soft)}
+
+/* 보드 칸 머리 — 숫자와 띠만 칸 색, 칸 이름은 본문 글자색 */
+.body .lane > .lh{background:var(--panel);border-left-width:3px}
+.body .lane > .lh b{color:var(--ink)}
+
+/* 흐름 단계 딱지 — 바탕 없이 글자만 */
+.body .tl .stg{background:none;padding:0;color:var(--bad)}
+.body .tl > li.ok .stg{border:0;color:var(--ok)}
+
+/* 항목 링크 칩 — 청 바탕 대신 테두리 */
+.body .ids a{background:none;border:1px solid var(--line);color:var(--ink-2)}
+.body .ids a:hover{outline:0;border-color:var(--accent);color:var(--accent-ink)}
+
+/* 머리 갈래 딱지 — 색 판 대신 글자만 */
+.eyebrow{background:none;padding:0;color:var(--accent-ink)}
+
+/* 비교 막대 — 덜 두껍게, 틀린 값은 칸 바탕보다 조금 진한 회색 위에 */
+.body .cmp .b{height:10px;margin:4px 0}
+.body .cmp .v{top:-6px}
+
+/* 작은 글자에 --ask 를 쓸 때는 한 단 진한 --ask-ink */
+.body h3.ask{color:var(--ink)}
+.body h3.ask::before{color:var(--ask)}
+.body .kv dd b.warn{color:var(--ask-ink)}
+
+/* ===== 2026-10-01 색 두 가지로 — 남색·빨강·보라·초록이 한 화면에 다 나와 어지럽던 것.
+   빨강 = 산출이 깨짐(문제) · 남색 = 볼 것·할 것(대기·비용·주의·링크) · 회색 = 끝났거나 문제없음.
+   토큰 이름(--ask·--ok)은 그대로 두고 값만 남색·회색으로 돌렸다. ===== */
+.st.done{--c:var(--ok)}
+.body details.item:has(> summary .st.done){border-left-color:var(--ok)}
+.body .lane.info{--lane:var(--accent)}
+.body .fix::before{color:var(--ink-2)}
+/* 비교 막대 — 바른 값은 회색, 틀린 값(.warn)만 빨강 */
+.body .cmp .b i{background:var(--muted)}
+.body .cmp .b.warn i{background:var(--bad)}
+.body .mcard.fail .mb i{background:var(--bad)}
+.body .mcard.fail .mv{color:var(--bad)}
+.body .stat.warn{border-top-color:var(--bad)}
+.body .stat.warn b{color:var(--bad)}
+
+/* 빨강도 눅임(2026-10-01) — 채도를 낮춘 벽돌색. 띠는 3px 로 가늘게, 막대는 반투명으로 */
+.body details.item{border-left-width:3px}
+.body .cmp .b.warn i{opacity:.75}
+
+/* ===== 2026-10-01 남색 하나로 — 어떤 빨강도 남색과 어울리지 않아 빨강을 뺐다.
+   진한 남색(--bad = --accent) = 산출이 깨짐 · 연한 남색(--ask) = 비용·대기·주의 · 회색 = 끝남·문제없음.
+   연한 남색은 띠·점·막대에만, 그 칸의 숫자·글자는 한 단 진한 --ask-ink.
+   위의 「색 두 가지로」·「빨강도 눅임」 주석의 빨강은 이제 진한 남색으로 읽는다. ===== */
+.body .lane.cost > .lh .n,.body .lane.cost a.brow .id,.body .stat.warn b{color:var(--ask-ink)}
+.body .cmp .b.warn i{opacity:1}
+
+/* ===== 추적 그림 — 요구사항 → 시험 조건 → TC 를 화살표로(1012, tc-trace-report) ===== */
+.body .tree{margin:14px 0 18px;overflow-x:auto;padding-bottom:6px}
+.body .tnode{overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 13px;box-shadow:var(--shadow);font-size:13.5px;line-height:1.6}
+.body .tnode.req{max-width:820px;margin:0 auto;border-top:3px solid var(--accent)}
+.body .tnode .lbl{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:3px}
+.body .tnode dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0 0}
+.body .tnode dt{color:var(--muted);font-size:12px;font-weight:600}
+.body .tnode dd{margin:0 0 4px}
+.body .tnode small{display:block;margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink-2);font-size:12px}
+/* 아래 화살표 */
+.body .tdown{position:relative;height:26px}
+.body .tdown::before{content:"";position:absolute;left:50%;top:0;bottom:7px;border-left:1.5px solid var(--muted)}
+.body .tdown::after{content:"";position:absolute;left:calc(50% - 5px);bottom:0;border:5px solid transparent;border-top:7px solid var(--muted);border-bottom:0}
+/* 갈래 줄 — 가로선에서 갈래마다 세로선 */
+/* 갈래마다 상자 · 화살표 · 칩 세 줄을 같은 격자 줄에 — 상자 높이가 달라도 화살표가 같은 선에서 시작 */
+.body .tbranches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);grid-template-rows:auto auto auto;column-gap:14px;position:relative;padding-top:22px;min-width:min-content}
+.body .tbranch{position:relative;min-width:170px;display:grid;grid-row:span 3;grid-template-rows:subgrid}
+.body .tbranch::before{content:"";position:absolute;top:-22px;left:50%;height:22px;border-left:1.5px solid var(--muted)}
+.body .tbranch::after{content:"";position:absolute;top:-22px;left:-7px;right:-7px;border-top:1.5px solid var(--muted)}
+.body .tbranch:first-child::after{left:50%}
+.body .tbranch:last-child::after{right:50%}
+.body .tbranch:only-child::after{display:none}
+/* 조건이 많으면 세로 목록 — 줄 = 조건 | 칩, 누르면 그 줄 아래로(오너 1012) */
+.body .blist .brow{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:start}
+.body .blist .brow .tleaves{justify-content:flex-start;padding-top:8px}
+.body .blist details.tnode > .bbody{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.body .blist details.tnode:not([open]) > .bbody{display:none}
+@media (max-width:720px){.body .blist .brow{grid-template-columns:1fr}}
+/* TC 칩 — Positive 진한 테 · Negative 연한 바탕 */
+.body .tleaves{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.body a.tleaf{display:inline-block;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;text-decoration:none;border:1.5px solid var(--accent);color:var(--accent-ink);background:var(--panel)}
+.body a.tleaf.neg{border-color:var(--ask);color:var(--ask-ink);background:var(--ask-bg)}
+.body a.tleaf:hover,.body a.tleaf:focus-visible{background:var(--accent-bg)}
+.body .tkey{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--ink-2);margin:2px 0 10px}
+.body tr:target td{background:var(--ask-bg)}
+/* 찾기 칸 */
+.body .tw td code{white-space:nowrap;font-size:11.5px}
+/* 검토 구분 — ① 확인 필요 채움 · ② 같은 시험 흐림 · ③ 처음 테두리 · ④ 먼저 주황 채움 */
+.body{--hot:#B54708;--hot-bg:#FEF0E7;--hl:#DCEBFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .body{--hot:#F2A060;--hot-bg:#3A2414;--hl:#1F3554}}
+:root[data-theme="dark"] .body{--hot:#F2A060;--hot-bg:#3A2414;--hl:#1F3554}
+.body a.tleaf.r-check{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.body a.tleaf.r-same{border-color:var(--line);color:var(--muted);background:var(--panel)}
+/* 피드백 반영 — 대표로 확인, 급해 보이지 않게(오너 1014) */
+.body a.tleaf.r-applied{border:1px dashed var(--ask);color:var(--ask-ink);background:var(--panel)} .body .tcard.r-applied{border-left-color:var(--ask)} .body summary .st.rc-applied{--c:var(--ask)}
+.body a.tleaf.r-new{border-color:var(--accent);color:var(--accent-ink);background:var(--panel)}
+.body a.tleaf.r-first{background:var(--hot);border-color:var(--hot);color:var(--panel)}
+.body tr.r-check td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+.body tr.r-same td:first-child{box-shadow:inset 4px 0 0 var(--line)}
+.body tr.r-new td:first-child{box-shadow:inset 4px 0 0 var(--ask)}
+.body tr.r-first td:first-child{box-shadow:inset 4px 0 0 var(--hot)}
+.body tr.r-first td{background:var(--hot-bg)}
+.body .rkey{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--ink-2);margin:6px 0 14px}
+.body .rkey span{display:inline-flex;align-items:center;gap:6px}
+/* 강조 줄 — --ask-bg 는 거의 안 보여 한 단계 진하게(1012 오너), 밝은·어두운 둘 다 패널 색과 섞음 */
+.body tr.hl td{background:color-mix(in srgb,var(--ask) 30%,var(--panel))} .body tr.hl td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+/* TC 두 칸 — 왼쪽 Test Condition·칩, 오른쪽 고른 TC 원문 */
+.body .split{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;align-items:start;margin:12px 0}
+.body .split .sl{display:grid;gap:8px;max-height:80vh;overflow:auto;padding-right:4px}
+.body .split .cg{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel)}
+.body .split .cgh{margin:0;font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+/* 칸 폭 = 소제목 폭 — 조건 글·칩은 폭을 못 늘림(오너 1014) */
+.body .split .cgp,.body .split .cg .tleaves,.body .split .slh{width:0;min-width:100%}
+.body .split .slh{margin:0;font-size:11.5px;font-weight:700;color:var(--accent-ink)}
+.body .split a.tleaf{cursor:pointer;box-shadow:0 1px 2px rgba(22,27,38,.25)} .body .split a.tleaf:hover{transform:translateY(-1px)}
+.body .split .cgp{margin:2px 0 6px;font-size:11.5px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.body .split .tleaves{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start;padding:0}
+.body .split a.tleaf{font-size:11px;padding:1px 6px;min-width:0}
+.body .split .sr{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.body .split .tcard:not(.on),.body .split .bv:not(:has(.tcard.on)),.body .split:has(.tcard.on) .tchint{display:none}
+.body .split .bvh{background:var(--accent-bg);border-radius:8px;padding:10px 12px;margin:0 0 8px;font-size:13px;line-height:1.6}
+.body .split .bvh dl{margin:4px 0}
+/* 칸 이름 = 굵은 파란 — 값과 갈라 보이게(오너 1014) */
+.body .split .bvh .lbl{display:block;font-size:13.5px;font-weight:700;color:var(--accent-ink);margin-bottom:4px}
+.body .split .bvh dt{font-weight:700;color:var(--accent-ink)}
+.body .split .tcard .tg .lbl{font-size:12.5px;color:var(--accent-ink)}
+.body .tcard .tpl{display:block;font-size:12.5px;font-weight:700;color:var(--accent-ink);margin:6px 0 2px}
+/* 검토 방법 안 굵은 동작 글씨 — 진하면 무거워 보임(오너 1014) */
+.body .howto li b,.body .howto .keep b{color:var(--ink-2);font-weight:600}
+.body .split .tcard .tg{grid-template-columns:repeat(2,minmax(0,1fr))} .body .split .tcard .tg > div:first-child{grid-column:1 / -1;border-bottom:1px solid var(--line);padding-bottom:8px} .body .split .tcard .tg > div:nth-child(2){border-left:0;padding-left:0}
+@media (max-width:720px){.body .split{grid-template-columns:1fr}.body .split .sr{position:static;max-height:none}}
+.body mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.body .ask .qlst{font-size:13px;line-height:1.9;margin:4px 0 10px;padding-left:1.8em} .body .ask .qlst a.tleaf{font-size:11px;padding:0 6px;margin:0 2px}
+.body .tchint{font-size:12.5px;color:var(--muted);text-align:center;margin:4px 0 10px}
+.body a.tleaf.on{outline:2px solid var(--ink);outline-offset:2px}
+.body .tcard{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ask);border-radius:8px;padding:12px 14px;margin:0 0 10px;box-shadow:var(--shadow)}
+.body .tcard.r-check{border-left-color:var(--accent)} .body .tcard.r-same{border-left-color:var(--line)} .body .tcard.r-first{border-left-color:var(--hot);background:var(--hot-bg)}
+.body .tcard .th{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
+.body .tcard .th code{font-size:12px}
+.body .tcard .tp{margin:0 0 10px;font-size:14px;line-height:1.65}
+.body .tcard .tg,.body .prevrv .tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;font-size:13px;line-height:1.6}
+.body .tcard .tg .lbl,.body .prevrv .tg .lbl{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:2px}
+@media (max-width:720px){.body .tcard .tg,.body .prevrv .tg{grid-template-columns:1fr}}
+/* 고객 검토 칸 — 이 브라우저에만 저장 */
+.body .rv{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.body .rv label{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600}
+.body .rv textarea{flex:1;width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);resize:vertical}
+.body a.tleaf.done::after{content:" ✓"}
+.body .st.rvn:empty{display:none}
+/* 요구사항 카드 머리 — 검토 구분 수 */
+.body summary .st.rc-first{background:var(--hot);border-color:var(--hot);color:var(--panel)}
+.body summary .st.rc-first::before{background:var(--panel)}
+.body summary .st.rc-check{--c:var(--accent)} .body summary .st.rc-new{--c:var(--ask)} .body summary .st.rc-same{--c:var(--line)}
+.body details.item summary .st + .st{margin-left:4px}
+.body details.item:has(> summary .st.rc-first){border-left-color:var(--hot)}
+.body p.firsts{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12.5px;background:var(--hot-bg);border-radius:8px;padding:8px 12px;margin:4px 0 12px}
+.body p.firsts b{color:var(--hot);margin-right:4px}
+.body .tcard.flash{outline:3px solid var(--hot);outline-offset:2px}
+/* TC 카드 세 칸 사이 세로선 */
+.body .tcard .tg > div + div,.body .prevrv .tg > div + div{border-left:1px solid var(--line);padding-left:14px}
+@media (max-width:720px){.body .tcard .tg > div + div,.body .prevrv .tg > div + div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}}
+/* 요구사항 카드 안쪽 여백 · 칩은 위에 붙게(격자 줄 높이에 늘어나지 않게) */
+.body details.item > .ibody{padding:8px 18px 16px}
+.body .tleaves{align-content:flex-start;align-items:flex-start}
+/* TC 카드 안 지난 검토 · 접힌 칸 안쪽 여백 */
+.body .prevrv{margin-top:10px;display:grid;gap:8px}
+.body .prevrv .pv{background:var(--ask-bg);border-radius:6px;padding:8px 12px;font-size:12.5px;line-height:1.6}
+.body .prevrv .lbl{display:block;font-size:11.5px;font-weight:700;color:var(--ask-ink);margin-bottom:4px}
+.body .prevrv dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}
+.body .prevrv dt{color:var(--muted);font-weight:600}
+.body .prevrv dd{margin:0}
+.body .ibody details.ev > :not(summary){margin-left:16px;margin-right:16px}
+.body .ibody details.ev > p:last-child,.body .ibody details.ev > ol:last-child,.body .ibody details.ev > .tclist:last-child{margin-bottom:12px}
+/* 등급·결함 세로 목록 — 한 줄 = 조건 상자 | 칩 */
+.body .blist{display:grid;gap:10px;margin:8px 0 6px}
+.body .brow2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center}
+.body .brow2 .tleaves{justify-content:flex-start}
+.body .brow2 .tnode .lbl small{font-weight:600;color:var(--ink-2)}
+@media (max-width:720px){.body .brow2{grid-template-columns:1fr}}
+/* 요구사항 카드 안 접힌 칸 — 눌러 볼 칸처럼 */
+.body .ibody details.ev.sec{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--panel);box-shadow:var(--shadow);margin:12px 0}
+.body .ibody details.ev.sec > summary{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:11px 14px;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+.body .ibody details.ev.sec > summary .sn{margin-right:6px}
+.body .ibody details.ev.sec > summary:hover{background:var(--accent-bg);border-radius:8px}
+.body .ibody details.ev.sec > summary .st{font-size:11.5px}
+.body .ibody details.ev.sec:has(> summary .rc-first){border-left-color:var(--hot)}
+.body .ibody > blockquote{font-size:13.5px;line-height:1.7}
+.body .tnode .lbl small{font-weight:600;color:var(--ink-2)}
+
+/* 추가 확인이 필요한 사항 — 질문 하나 = 상자 */
+.body .ask{border:1px solid var(--line);border-left:4px solid var(--ask);border-radius:8px;background:var(--panel);padding:12px 16px;margin:12px 0;font-size:14px;line-height:1.7}
+.body .ask h3{font-size:15px;margin:0 0 6px}
+.body .ask p{margin:6px 0}
+.body .ask ol,.body .ask ul{margin:6px 0;padding-left:1.8em}
+.body .ask .ex{margin-top:10px;font-size:12.5px}
+.body .ask .ex b{color:var(--ask-ink);margin-right:4px}
+.body .ask .qopt{display:grid;gap:4px;margin:6px 0}
+.body .ask .qopt label{display:flex;gap:8px;align-items:flex-start;padding:4px 8px;border-radius:6px;cursor:pointer}
+.body .ask .qopt label:hover{background:var(--accent-bg)}
+.body .ask .qopt input{margin-top:5px}
+.body .ask .qa textarea{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.body .howto{border:1px solid var(--accent);border-left:4px solid var(--accent);border-radius:8px;background:var(--accent-bg);padding:12px 16px;margin:14px 0 6px;font-size:14px;line-height:1.7}
+.body .howto ol{margin:6px 0 0 20px;padding:0}
+.chips .find #rvsave{font-size:12px;line-height:1.5;color:var(--muted)}
+.chips .find #rvsave.ok{color:var(--accent-ink)}
+.chips .find #rvsave.bad{color:var(--hot);font-weight:700}
+.body .howto .keep{font-size:13px;color:var(--ink-2);margin:8px 0 0}
+.body .howto ul.keep{margin:2px 0 0 20px;padding:0}
+.chips .find button.sub{background:var(--panel);color:var(--accent-ink);border:1px solid var(--accent);font-weight:600;font-size:13px;padding:7px 12px}
+
+/* 1202 읽기 — 전후 글을 눈으로 대조(전후 글이 잘 안 보이던 것). 색 토큰 값은 그대로, 크기 · 진하기 · 줄바꿈만 */
+body{font-size:16.5px}
+.body p,.body ul,.body ol{color:var(--ink)}
+.body pre code{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.body .dv{border:1px solid var(--line);border-radius:8px;margin:16px 0;overflow:hidden;background:var(--panel)}
+.body .dv-row{display:grid;grid-template-columns:56px 1fr;border-top:1px solid var(--line)}
+.body .dv-row:first-child{border-top:0}
+.body .dv-tag{font-size:13px;font-weight:700;padding:13px 0 0 16px;color:var(--ink-2)}
+.body .dv-t{padding:11px 18px 11px 0;font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;color:var(--ink-2)}
+.body .dv-row.new{background:var(--accent-bg)}
+.body .dv-row.new .dv-tag{color:var(--accent-ink)}
+.body .dv-row.new .dv-t{color:var(--ink)}
+.body .dv del{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--ask-ink)}
+.body .dv ins{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2.5px;text-underline-offset:4px;font-weight:700;color:var(--accent-ink)}
+.body .dv-row.ctx .dv-t{color:var(--ink-2);font-size:15px;padding-top:5px;padding-bottom:5px}
+.body .dv-row.ctx + .dv-row.ctx{border-top:0}
+
+/* 1202 그림 블록 — md2report ```bars · ```beforeafter · ```flow · ```stat */
+.body .viz{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:14px 18px;margin:16px 0;display:grid;gap:10px}
+.body .vb,.body .vba{display:grid;grid-template-columns:minmax(110px,30%) 1fr auto;gap:12px;align-items:center}
+.body .vb small{grid-column:2 / 4;color:var(--muted);font-size:13px;margin-top:-6px}
+.body .vb small:empty{display:none}
+.body .vl{font-size:15px;color:var(--ink);line-height:1.4}
+.body .vt{position:relative;display:block;height:18px;background:var(--accent-bg);border-radius:4px;overflow:hidden}
+.body .vt i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px}
+.body .vb > b,.body .vba > b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--ink);min-width:3.5em;text-align:right}
+.body .vt2{display:grid;gap:4px}
+.body .vr{display:grid;grid-template-columns:1fr 4.5em;gap:8px;align-items:center}
+.body .vr .vt{height:16px}
+.body .vr em{font-style:normal;font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.body .vr:first-child em{color:var(--muted);font-weight:500}
+.body .vt.old{background:var(--line)}
+.body .vt.old i{background:var(--muted);opacity:.55}
+.body .vleg{display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.body .vleg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--accent);margin-right:6px;vertical-align:-1px}
+.body .vleg span.old::before{background:var(--muted);opacity:.55}
+.body .vflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:16px 0}
+.body .vs{flex:1 1 140px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;background:var(--panel);padding:10px 12px}
+.body .vs b{display:block;font-size:15px;color:var(--ink)}
+.body .vs small{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+.body .va{align-self:center;color:var(--accent);font-size:20px;font-weight:700}
+@media (max-width:640px){.body .vb,.body .vba{grid-template-columns:1fr auto}.body .vl{grid-column:1 / 3}.body .va{transform:rotate(90deg)}}

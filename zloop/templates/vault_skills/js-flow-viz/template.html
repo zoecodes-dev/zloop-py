@@ -1,0 +1,169 @@
+<!--
+js-flow-viz 템플릿 — 구조 원본. 이 파일을 복사해서 FILL 자리만 채운다.
+
+CSS 는 이 파일에 없다. 옆의 두 파일이 원본이다.
+  doc-base.css   공통 컴포넌트 — masthead/callout/tag/block/list-plain/steps/
+                 cmd/tablewrap/cards/pre.code/pre.diagram. js-python-review·
+                 team-report·js-flow-viz 가 모두 이걸 쓴다.
+  doc-flow.css   다이어그램 전용 — .chain/.box/.detail/.decisions. flow 만 쓴다.
+
+산출물에는 CSS 를 적지 않고 자리표만 남긴다.
+  DOC-CSS 주석        기본만
+  DOC-CSS:flow 주석   기본 + 다이어그램
+코드블록 언어를 못 박으려면 <pre class="code"><code class="lang-py"> 처럼 lang-py / lang-js 를 단다
+(없으면 내용으로 짐작한다).
+
+다 쓴 뒤 조립한다.
+  python "<이 폴더>/build_doc.py" "<산출.html>"
+
+팔레트·타이포·spacing 을 바꾸려면 doc-base.css 를 고친다. 산출물 하나만 고치면
+다음 산출부터 갈린다. 눈으로 보려면:
+  python build_doc.py template.html --out preview.html
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- FILL: YYYY-MM-DD 데이터 흐름 — 프로젝트명 --></title>
+<!--DOC-CSS:flow-->
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="eyebrow"><!-- FILL: 프로젝트명, 예: MINI_PARSER · 문서 파서 미니프로젝트 --></div>
+  <h1 class="doc-title"><!-- FILL: 프로젝트명 — 데이터 흐름 --></h1>
+  <p class="doc-sub"><!-- FILL: YYYY-MM-DD · N일차 (js-review 노트의 한 줄 요약을 옮겨써도 된다) --></p>
+  <div class="topnav"><a href="#decisions">↓ 의사결정 기록 전체 보기</a></div>
+</header>
+
+<div class="cards">
+  <!-- FILL: <div class="card"><div class="k">라벨</div><div class="v">값</div></div> × 3~5개.
+       js-review 노트의 masthead 표/§6 현재 상태에서 뽑는다(테스트 수·모듈 수 등). -->
+</div>
+
+<p class="hint">진한 박스 = 모듈(클릭하면 상세) · 점선 박스 = 데이터 모양</p>
+
+<div class="chain">
+  <!-- FILL: §1 다이어그램 —
+       데이터: <div class="box data">...</div>
+       화살표: <div class="arrow">↓</div>
+       모듈(단일): <div class="box module" onclick="toggle('id')"><div class="name">…</div><div class="desc">…</div></div>
+       모듈(병렬 여러개): .node-row 로 감싼다
+       하위 모듈 묶음: .sub-cluster > (부모 module 박스) + .sub-row > .box.sub × n
+  -->
+</div>
+
+<!-- ===== §2 상세 패널 (노트 원문 그대로 인용) ===== -->
+<!-- FILL: <div class="detail" id="detail-{id}"> ... </div> 모듈마다 하나. 파일명으로 매칭.
+     박스 그리기 문자(┌┬┐├┼┤)와 한글이 섞인 표는 <pre> 문자예술이 아니라
+     <div class="tablewrap"><table>...</table></div> 로 실제 표를 그린다(정렬이 폰트마다 안 깨짐). -->
+
+<!-- ===== §3 의사결정 기록 (전체, 페이지 맨 아래) ===== -->
+<h2 id="decisions">의사결정 기록</h2>
+<!-- FILL: §3 전체, 하나도 빠짐없이. 항목마다:
+     <div class="callout" id="decision-{n}">
+       <div class="label">{n}. {결정 제목}</div>
+       <p>...본문(노트 원문 그대로)...</p>
+     </div>
+     §2 상세 패널 안의 "§3-N 참고" 텍스트는 전부 <a href="#decision-N">이 앵커로 점프하는 링크</a>로 바꾼다. -->
+
+</div>
+
+<script>
+/* 모듈 박스 ↔ 상세 패널. 박스의 onclick="toggle('id')" 를 읽어 키보드로도 열 수 있게 한다
+   (Tab 으로 박스에 와서 Enter·Space). 열린 박스는 .is-open 으로 채워진다. */
+var REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function boxesFor(id) {
+  return Array.prototype.filter.call(document.querySelectorAll('.box[data-target]'), function (b) {
+    return b.getAttribute('data-target') === id;
+  });
+}
+function toggle(id) {
+  var target = document.getElementById('detail-' + id);
+  if (!target) return;
+  var wasOpen = target.classList.contains('open');
+  document.querySelectorAll('.detail.open').forEach(function (el) { el.classList.remove('open'); });
+  document.querySelectorAll('.box.is-open').forEach(function (el) {
+    el.classList.remove('is-open'); el.setAttribute('aria-expanded', 'false');
+  });
+  if (!wasOpen) {
+    target.classList.add('open');
+    boxesFor(id).forEach(function (b) { b.classList.add('is-open'); b.setAttribute('aria-expanded', 'true'); });
+    requestAnimationFrame(function () {
+      target.scrollIntoView({ behavior: REDUCE_MOTION ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
+}
+document.querySelectorAll('.box[onclick]').forEach(function (b) {
+  var m = /toggle\(\s*['"]([^'"]+)['"]\s*\)/.exec(b.getAttribute('onclick'));
+  if (!m) return;
+  b.setAttribute('data-target', m[1]);
+  b.setAttribute('role', 'button');
+  b.setAttribute('tabindex', '0');
+  b.setAttribute('aria-expanded', 'false');
+  b.setAttribute('aria-controls', 'detail-' + m[1]);
+  b.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(m[1]); }
+  });
+});
+
+/* 가벼운 신택스 하이라이터 — 외부 라이브러리 없이 JS/Python 코드블록에 색을 입힌다.
+   pre>code 안 텍스트만 대상 (일반 표/문자예술은 건드리지 않는다).
+   언어를 먼저 정한다 — <code class="lang-py"> / "lang-js" 가 있으면 그대로, 없으면 내용으로 짐작.
+   언어에 따라 주석 기호가 다르다: JS = // 와 블록 주석, Python = # .
+   (예전에는 둘을 다 주석으로 봐서 Python 의 a // 2 나 JS 의 #private 이 회색으로 먹혔다.)
+   완벽한 파서가 아니라 정규식 기반 근사 — 주석/문자열/숫자/키워드/호출부만 구분한다. */
+function highlightCode() {
+  var KW = {
+    js: ['function','const','let','var','return','if','else','for','while','do','new','throw','try','catch',
+         'finally','class','extends','import','export','from','default','typeof','instanceof','in','of',
+         'break','continue','switch','case','void','delete','yield','async','await','this','super',
+         'null','undefined','true','false'],
+    py: ['def','class','return','if','elif','else','for','while','in','not','and','or','is','None','True','False',
+         'import','from','as','try','except','finally','raise','with','pass','break','continue','lambda',
+         'yield','global','nonlocal','self','async','await','del','assert']
+  };
+  var SETS = { js: new Set(KW.js), py: new Set(KW.py) };
+  var NUM = '(\\b\\d[\\d_]*(?:\\.\\d+)?\\b)';
+  var CALL = '([A-Za-z_$][\\w$]*)(?=\\()';
+  var WORD = '(\\b[A-Za-z_$][\\w$]*\\b)';
+  var RE = {
+    js: new RegExp('(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)|("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)|' + NUM + '|' + CALL + '|' + WORD, 'g'),
+    py: new RegExp('(#[^\\n]*)|("""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\'|"(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\')|' + NUM + '|' + CALL + '|' + WORD, 'g')
+  };
+  function guess(el, text) {
+    var c = el.className + ' ' + (el.parentNode.className || '');
+    if (/\blang(uage)?-(py|python)\b/.test(c)) return 'py';
+    if (/\blang(uage)?-(js|javascript|ts|typescript)\b/.test(c)) return 'js';
+    var py = /^\s*(def|class)\s+\w+.*:\s*$|^\s*(elif|except)\b|^\s*from\s+\S+\s+import\b|\bself\./m.test(text);
+    var js = /\b(function|const|let|var)\b|=>|;\s*$/m.test(text);
+    return py && !js ? 'py' : 'js';
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  document.querySelectorAll('pre > code').forEach(function (el) {
+    var text = el.textContent;
+    var lang = guess(el, text);
+    var kw = SETS[lang];
+    var out = '';
+    var last = 0;
+    text.replace(RE[lang], function (m, comment, str, num, fnCall, word, offset) {
+      out += esc(text.slice(last, offset));
+      if (comment) out += '<span class="tok-c">' + esc(comment) + '</span>';
+      else if (str) out += '<span class="tok-s">' + esc(str) + '</span>';
+      else if (num) out += '<span class="tok-n">' + esc(num) + '</span>';
+      else if (fnCall) out += kw.has(fnCall) ? '<span class="tok-k">' + esc(fnCall) + '</span>' : '<span class="tok-f">' + esc(fnCall) + '</span>';
+      else if (word) out += kw.has(word) ? '<span class="tok-k">' + esc(word) + '</span>' : esc(word);
+      last = offset + m.length;
+      return m;
+    });
+    out += esc(text.slice(last));
+    el.innerHTML = out;
+  });
+}
+highlightCode();
+</script>
+
+</body>
+</html>

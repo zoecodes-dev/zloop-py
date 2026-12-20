@@ -1,0 +1,741 @@
+<!--
+deck 템플릿 — 구조 원본. 이 파일을 복사해서 내용만 갈아 끼운다.
+아래 슬라이드는 전부 예시다. 지우고 쓰되, 바깥 틀(.frame > .slide > .s-head/.s-body/.s-foot)은 유지한다.
+
+CSS·JS 는 이 파일에 없다. 옆의 두 파일이 원본이다.
+  doc-deck.css   판·부품 전부. 색을 바꾸려면 여기 :root 를 고친다.
+  deck.js        스케일·넘김·채움률.
+자리표만 남기고 다 쓴 뒤 조립한다.
+  python "../js-flow-viz/build_doc.py" "<산출.html>"
+눈으로 보려면:
+  python "../js-flow-viz/build_doc.py" deck-template.html --out preview.html
+
+════ 슬라이드에 쓰는 문체 ════
+아래 셋은 이 덱의 내용 전부에 적용된다 — 제목·불릿·콜아웃·표 칸·발표자 노트까지.
+(이 주석 같은 문서·설명글은 볼트 관례대로 하다체를 그대로 쓴다. 슬라이드만 개조체다.)
+
+A. 개조체로 끝낸다. "~했다 / ~이다 / ~한다" 로 끝내지 않는다.
+     "진입점을 다시 짜서 52.1배 빨라졌다"        (X)
+     "진입점 재작성으로 처리 속도 52.1배 개선"   (O)
+   서술어를 명사로 바꾸면 대개 풀린다: 빨라졌다→개선, 확인했다→확인, 다르다→차이.
+
+B. 어려운 한자어를 쓰지 않는다.
+     상이하다→다르다   기인한다→~때문   저해→막음   산출→만듦   미비→모자람
+   빼기 어려운 용어(절편·토큰·정규식 등)는 그 장 안에서 .callout.def 로 뜻을 함께 준다.
+   용어를 쓰고 설명을 다음 장으로 미루지 않는다 — 같은 화면에 있어야 뜻이 산다.
+
+C. 눈으로 보이는 것을 먼저 쓴다.
+   같은 값이면 문장보다 .bars / .ba / .metrics / .nest / .flow / 표 를 고른다.
+   문단은 그림만으로 뜻이 안 설 때만 붙인다. 그림에는 값 라벨을 반드시 같이 적는다.
+
+════ 구성 ════
+
+1. 한 장에 주인공 하나.
+   큰 수치 / 표 / 막대 / 2열 대비 / 그림 중 하나가 그 장의 주인공이고 나머지는 보조다.
+   리드 문장("~에 대해 알아봅니다")은 쓰지 않는다. 제목이 이미 결론을 말한다.
+   덧붙일 말은 .notes 에 넣는다 — 화면에서 n 키로만 보이고 인쇄에는 안 나온다.
+
+2. 제목은 결론형.
+   "처리 속도는 왜 느렸나?" (X)  →  "진입점 재작성으로 처리 속도 52.1배 개선" (O)
+   분류는 제목이 아니라 키커(.s-kicker)가 맡는다. 수치는 <b> 로 감싸면 강조된다.
+
+3. 틀을 반복하지 않는다.
+   슬라이드 "유형" 같은 건 없다. .cols-2 / .split / .stack / .row 를 그때그때 조합한다.
+   매 장이 "제목 → 콜아웃 → 표" 로 똑같이 흘러가면 잘못 쓰고 있는 것이다.
+   .s-head.plain 으로 구분 룰을 뺀 장을 섞으면 리듬이 생긴다.
+
+════ 부품 ════
+  콜아웃  .callout.def(정의) .key(핵심) .warn(주의·실패) .good(결과·정답)
+          의미가 정해져 있다. 색을 장식으로 쓰지 않는다.
+          강조용(.key/.warn/.good)은 한 장에 두 개까지. 용어를 푸는 .def 는 개수에 안 넣는다 —
+          어려운 말이 나온 장에는 늘 붙어야 하기 때문이다.
+  수치    .bignum · .metrics>.metric(.k/.v/.d) · .ba(.before ▶ .to ▶ .after)
+  그림    .bars>.bar(.lb/.track>span/.val, .dim 은 이전 값) · .nest>.lv(.cap) · .flow>.step(.on)
+          더 복잡한 그림은 인라인 <svg> 로 직접 그린다. 바깥 라이브러리는 쓰지 않는다.
+  표      <table> 그대로. 첫 칸은 자동 볼드. 숫자 칸은 class="num"
+  코드    .panel (다크·모노) / .panel.sans (다크·본문체)
+  상태    .badge.done/.partial/.open · .chip · .chip.solid · .commit
+  레이아웃 .cols-2 .cols-3 .split(6:4) .split.rev .stack .row .fill .pad(.tint)
+          칸은 내용 높이에 맞춰 붙는다. 세로로 늘리려면 .eq 를 함께 준다.
+
+════ 채움률 ════
+  본문이 넘치면 빨간 테두리와 "⚠ 넘침", 빠듯하면 노란 테두리와 "빠듯"이 붙는다.
+  자동으로 줄여주지 않는다. 글을 줄이거나 장을 나누라는 신호다. 인쇄에는 안 나온다.
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- FILL: 2026-09-01 주간 보고 — 프로젝트명 --></title>
+<style>
+/* built by build_doc.py - 고치려면 원본 css 를 고치고 다시 조립한다 */
+/* ===== 덱 CSS 원본 — 이 파일이 원본, 산출물에 값을 직접 적지 않는다 =====
+
+   판형 1280×720px = 13.333×7.5in @96dpi. pptx 16:9 와 같은 판이다.
+   화면에서는 deck.js 가 뷰포트에 맞춰 통째로 축소한다(--k). 인쇄하면 축소 없이
+   한 장에 슬라이드 하나가 그대로 들어간다.
+
+   색은 260818 교육자료 덱에서 뽑은 네이비 계열이다. 볼트 문서 CSS(doc-base.css,
+   teal/cream)와 별개 언어다 — 문서 쪽을 고쳐도 여기는 안 바뀐다.
+
+   조립: python "<js-flow-viz>/build_doc.py" "<산출.html>"
+   자리표 두 개를 남긴다 — DOC-CSS:deck 과 DOC-JS:deck (주석 형태).
+*/
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy: #1E3A5F;      /* 제목·표 헤더·구분 룰 */
+  --ink: #0F172A;       /* 다크 패널·표지 바닥 */
+  --ink-2: #1E293B;
+  --slate: #334155;     /* 본문 */
+  --muted: #64748B;     /* 보조 텍스트 */
+  --line: #E2E8F0;
+  --surface: #F8FAFC;
+  --paper: #FFFFFF;
+  --accent: #0369A1;    /* 수치 강조 — 제목 안 숫자, 화살표, after 값 */
+
+  /* 콜아웃 4종 — 의미가 정해져 있다. 장식으로 쓰지 않는다.
+     def 정의·용어 / key 핵심·결론 / warn 주의·실패 / good 결과·정답 */
+  --def-bg: #FEF9C3;  --def-bd: #CA8A04;  --def-ink: #854D0E;
+  --key-bg: #E0F2FE;  --key-bd: #0284C7;  --key-ink: #075985;
+  --warn-bg: #FEF2F2; --warn-bd: #DC2626; --warn-ink: #991B1B;
+  --good-bg: #F0FDF4; --good-bd: #16A34A; --good-ink: #166534;
+}
+
+html, body {
+  height: 100%;
+  background: #0B1220;
+  font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  color: var(--slate);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, li, p, td, th, dt, dd { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
+
+/* ===== 판 ===== */
+
+.deck { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+.frame {
+  position: relative; height: 100dvh; overflow: hidden;
+  scroll-snap-align: center; scroll-snap-stop: always;
+}
+.slide {
+  position: absolute; left: 50%; top: 50%;
+  width: 1280px; height: 720px;
+  transform: translate(-50%, -50%) scale(var(--k, 1));
+  transform-origin: center center;
+  background: var(--paper); color: var(--slate);
+  padding: 48px 64px 56px;
+  display: flex; flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+
+/* ===== 슬라이드 머리 =====
+   키커가 분류를, 제목이 결론을 맡는다. 그래서 제목 밑 리드 문장이 필요 없다.
+   제목은 질문형("~란?")이 아니라 완결형("~로 해결, N배 개선")으로 쓴다. */
+
+.s-head { flex: 0 0 auto; border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 24px; }
+.s-head.plain { border-bottom: 0; padding-bottom: 0; }   /* 룰 없는 변형 — 매 장 같은 모양을 피할 때 */
+.s-kicker { font-size: 13px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: 9px; }
+.s-title { font-size: 36px; font-weight: 800; line-height: 1.28; letter-spacing: -.01em; color: var(--navy); }
+.s-title b, .s-title .n { color: var(--accent); }        /* 제목 안 수치 강조 */
+.s-title small { display: block; font-size: 18px; font-weight: 600; color: var(--muted); margin-top: 8px; letter-spacing: 0; }
+
+.s-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 20px; }
+.s-body.center { justify-content: center; }
+.s-body.mid { justify-content: center; align-items: center; text-align: center; }
+
+.s-foot {
+  position: absolute; left: 64px; right: 64px; bottom: 20px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 1px solid var(--line); padding-top: 9px;
+  font-size: 12px; color: var(--muted);
+}
+.s-foot .s-num { font-variant-numeric: tabular-nums; }
+
+/* ===== 표지 · 섹션 구분 ===== */
+
+.slide.cover, .slide.section {
+  background: linear-gradient(135deg, #14223B 0%, #192F4E 55%, #1E3A5F 100%);
+  color: #E2E8F0;
+  align-items: center; justify-content: center; text-align: center;
+}
+.slide.cover .s-foot, .slide.section .s-foot { border-top-color: rgba(226, 232, 240, .18); color: #94A3B8; }
+.cover-eyebrow { font-size: 14px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; color: #7DD3FC; margin-bottom: 22px; }
+.cover-title { font-size: 62px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: #FFFFFF; }
+.cover-sub { font-size: 21px; color: #94A3B8; margin-top: 20px; }
+.cover-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+.section-no { font-size: 14px; font-weight: 800; letter-spacing: .3em; color: #7DD3FC; margin-bottom: 18px; }
+.section-title { font-size: 46px; font-weight: 800; color: #FFFFFF; letter-spacing: -.01em; }
+.section-sub { font-size: 18px; color: #94A3B8; margin-top: 14px; }
+
+/* 본문을 통째로 어둡게 쓰는 변형 — 코드 한 장, 인용 한 장 */
+.slide.dark { background: var(--ink); color: #CBD5E1; }
+.slide.dark .s-head { border-bottom-color: #334155; }
+.slide.dark .s-title { color: #F1F5F9; }
+.slide.dark .s-foot { border-top-color: #334155; color: #64748B; }
+
+/* ===== 레이아웃 조각 =====
+   슬라이드 "유형"을 만들지 않는다. 아래 조각을 그때그때 조합한다. */
+
+/* 칸은 내용 높이에 맞춰 붙는다. 세로로 늘려 색면을 키우고 싶으면 .eq 를 함께 준다. */
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+.split { display: grid; grid-template-columns: 6fr 4fr; gap: 26px; align-items: start; }
+.split.rev { grid-template-columns: 4fr 6fr; }
+.cols-2.eq, .cols-3.eq, .split.eq { align-items: stretch; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.fill { flex: 1 1 auto; min-height: 0; }
+.pad { padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; }
+.pad.tint { background: var(--surface); }
+
+/* ===== 콜아웃 ===== */
+
+.callout {
+  border-left: 6px solid var(--c-bd); background: var(--c-bg);
+  border-radius: 0 8px 8px 0; padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.callout .lb { font-size: 14px; font-weight: 800; color: var(--c-ink); display: flex; align-items: center; gap: 7px; }
+.callout p, .callout li { font-size: 17px; line-height: 1.62; color: var(--ink-2); }
+.callout b { color: var(--c-ink); }
+.callout.def  { --c-bg: var(--def-bg);  --c-bd: var(--def-bd);  --c-ink: var(--def-ink); }
+.callout.key  { --c-bg: var(--key-bg);  --c-bd: var(--key-bd);  --c-ink: var(--key-ink); }
+.callout.warn { --c-bg: var(--warn-bg); --c-bd: var(--warn-bd); --c-ink: var(--warn-ink); }
+.callout.good { --c-bg: var(--good-bg); --c-bd: var(--good-bd); --c-ink: var(--good-ink); }
+
+/* ===== 본문 요소 ===== */
+
+h3 { font-size: 21px; font-weight: 800; color: var(--navy); }
+.slide.dark h3 { color: #E2E8F0; }
+p { font-size: 18px; line-height: 1.68; }
+.lede { font-size: 19px; color: var(--ink-2); }
+.dim { color: var(--muted); }
+.hl { color: var(--accent); font-weight: 800; }
+
+.list { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+.list li { font-size: 18px; line-height: 1.6; padding-left: 21px; position: relative; }
+.list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+.list .sub { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 7px; padding-left: 4px; }
+.list .sub li { font-size: 15px; color: var(--muted); padding-left: 16px; }
+.list .sub li::before { width: 5px; height: 5px; border-radius: 50%; background: var(--line); top: .68em; }
+
+/* ===== 표 ===== */
+
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th { background: var(--navy); color: #FFFFFF; text-align: left; font-weight: 700; font-size: 14px; padding: 11px 14px; white-space: nowrap; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+tbody tr:nth-child(odd) td { background: var(--surface); }
+td:first-child { font-weight: 700; color: var(--navy); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.plain td:first-child { font-weight: 400; color: inherit; }
+
+/* ===== 다크 패널 · 코드 ===== */
+
+.panel {
+  background: var(--ink); color: #E2E8F0; border-radius: 8px; padding: 18px 22px;
+  font-family: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px; line-height: 1.62; white-space: pre-wrap; overflow: hidden;
+}
+.panel.sans { font-family: inherit; font-size: 17px; line-height: 1.68; white-space: normal; }
+.panel .c { color: #7C93A8; }   /* 주석 */
+.panel .s { color: #8FC7B8; }   /* 문자열 */
+.panel .k { color: #E8C888; }   /* 키워드 */
+code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: .9em; background: var(--surface); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: var(--navy); }
+
+/* ===== 수치 ===== */
+
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.metric { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.metric .k { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.metric .v { font-size: 34px; font-weight: 800; color: var(--navy); line-height: 1.12; font-variant-numeric: tabular-nums; }
+.metric .d { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+.bignum { font-size: 78px; font-weight: 800; color: var(--navy); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.bignum small { font-size: 26px; font-weight: 700; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+
+.ba { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.ba .before { font-size: 26px; color: var(--muted); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+.ba .to { font-size: 22px; color: var(--accent); }
+.ba .after { font-size: 46px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* ===== 칩 · 배지 ===== */
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 6px 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--navy); white-space: nowrap; }
+.chip.solid { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+.slide.cover .chip, .slide.section .chip { background: rgba(226, 232, 240, .12); border-color: rgba(226, 232, 240, .28); color: #E2E8F0; }
+
+/* 상태 — 색만으로 전하지 않는다. 심볼과 라벨을 함께 쓴다. */
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 6px; border: 1px solid; white-space: nowrap; }
+.badge.done    { color: var(--good-ink); background: var(--good-bg); border-color: #BBF7D0; }
+.badge.partial { color: var(--def-ink);  background: var(--def-bg);  border-color: #FDE68A; }
+.badge.open    { color: var(--warn-ink); background: var(--warn-bg); border-color: #FECACA; }
+
+.commit { display: inline-block; font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 3px 9px; border-radius: 5px; }
+
+/* ===== 흐름 ===== */
+
+.flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.flow .step { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 11px 17px; font-size: 16px; font-weight: 700; color: var(--navy); }
+.flow .step.on { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+.flow .to { color: var(--accent); font-size: 18px; font-weight: 700; }
+
+/* ===== 막대 =====
+   같은 단위 값을 여럿 견줄 때. 너비는 손으로 넣는다 — 가장 큰 값이 100%.
+   .bar.dim 은 견줌 대상(이전 값). 값 라벨을 반드시 함께 적는다. */
+
+.bars { display: flex; flex-direction: column; gap: 12px; }
+.bar { display: grid; grid-template-columns: minmax(96px, max-content) 1fr minmax(64px, max-content); align-items: center; gap: 14px; }
+.bar .lb { font-size: 16px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.bar .track { height: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.bar .track > span { display: block; height: 100%; background: var(--accent); }
+.bar .val { font-size: 17px; font-weight: 800; color: var(--navy); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar.dim .lb, .bar.dim .val { color: var(--muted); }
+.bar.dim .track > span { background: #94A3B8; }
+
+/* ===== 포함 관계 =====
+   바깥이 안을 품는 구조. .lv 를 겹쳐 넣는다. 3~4겹까지만 — 더 깊으면 안 읽힌다. */
+
+.nest .lv {
+  border: 2px solid var(--key-bd); border-radius: 10px;
+  background: rgba(224, 242, 254, .35);
+  padding: 13px 15px; text-align: center;
+}
+.nest .lv .cap { display: block; font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 11px; }
+.nest .lv .lv { margin-bottom: 0; }
+.nest > .lv > .cap { font-size: 17px; }
+
+/* ===== 발표자 노트 =====
+   레퍼런스에서 슬라이드 하단에 이탤릭으로 붙던 각주를 여기로 뺀다.
+   화면에서는 n 키로만 보이고, 인쇄에는 절대 안 나온다. */
+
+.notes { display: none; }
+.deck.show-notes .notes {
+  display: block; margin-top: auto; padding-top: 12px;
+  border-top: 1px dashed var(--line); font-size: 14px; line-height: 1.6; color: var(--muted);
+}
+
+/* ===== 채움률 표시 =====
+   deck.js 가 본문 높이를 재서 붙인다. 글을 줄이라는 신호지 자동으로 줄여주지 않는다.
+   자동 축소를 넣지 않는 것은 의도다 — 크기가 제멋대로 흔들리면 판이 무너진다. */
+
+.slide[data-fit] { outline-offset: -3px; }
+.slide[data-fit="tight"] { outline: 2px solid #F59E0B; }
+.slide[data-fit="over"]  { outline: 3px solid #DC2626; }
+.slide[data-fit]::after {
+  position: absolute; right: 0; top: 0; z-index: 5;
+  font-size: 13px; font-weight: 800; color: #FFFFFF;
+  padding: 5px 12px; border-radius: 0 0 0 8px;
+}
+.slide[data-fit="tight"]::after { content: "빠듯"; background: #F59E0B; }
+.slide[data-fit="over"]::after  { content: "⚠ 넘침"; background: #DC2626; }
+
+/* ===== 화면 전용 조작부 ===== */
+
+.deck-hud {
+  position: fixed; right: 18px; bottom: 16px; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: #94A3B8;
+  background: rgba(15, 23, 42, .82); border: 1px solid #334155;
+  border-radius: 999px; padding: 7px 14px; backdrop-filter: blur(4px);
+}
+.deck-hud .num { color: #E2E8F0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.deck-hud .keys { color: #64748B; }
+.deck-hud button { font: inherit; color: #94A3B8; background: none; border: 0; cursor: pointer; padding: 0 2px; }
+.deck-hud button:hover { color: #E2E8F0; }
+
+/* ===== 인쇄 — Ctrl+P 하면 한 장에 슬라이드 하나 ===== */
+
+@page { size: 13.333in 7.5in; margin: 0; }
+
+@media print {
+  html, body { height: auto; background: #FFFFFF; }
+  .deck { height: auto; overflow: visible; scroll-snap-type: none; }
+  .frame {
+    height: 720px; width: 1280px; overflow: hidden;
+    break-after: page; page-break-after: always;
+  }
+  .frame:last-child { break-after: auto; page-break-after: auto; }
+  .slide {
+    position: static; transform: none; box-shadow: none;
+    outline: 0 !important;
+  }
+  .slide[data-fit]::after { display: none; }
+  .notes, .deck-hud { display: none !important; }
+  .slide.cover, .slide.section, .slide.dark, th, .panel, .callout, .chip.solid, .badge, .flow .step.on {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
+/* end deck */
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+<!-- ===== 표지 ===== -->
+<div class="frame"><section class="slide cover">
+  <div class="cover-eyebrow">MINI_PARSER · 주간 보고</div>
+  <h1 class="cover-title">문서 파서<br>2026년 35주차</h1>
+  <p class="cover-sub">08-25 ~ 08-31 · 커밋 21건 · 이슈 6건 해결</p>
+  <div class="cover-row">
+    <span class="chip">처리 속도 52.1배</span>
+    <span class="chip">항목 ID 257건</span>
+    <span class="chip">테스트 129/129</span>
+  </div>
+  <footer class="s-foot"><span>zloop</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 요약 — 주인공은 수치. 설명은 짧게 ===== -->
+<div class="frame"><section class="slide">
+  <header class="s-head">
+    <div class="s-kicker">요약</div>
+    <h2 class="s-title">진입점 재작성으로 파이프라인 처리 속도 <b>52.1배</b> 개선</h2>
+  </header>
+  <div class="s-body">
+    <div class="metrics">
+      <div class="metric"><div class="k">처리 속도</div><div class="v">52.1배</div><div class="d">팀 공용 경로 대비</div></div>
+      <div class="metric"><div class="k">항목 ID</div><div class="v">257건</div><div class="d">기존 누락분 포함</div></div>
+      <div class="metric"><div class="k">절편 손실률</div><div class="v">0.4%</div><div class="d">docx 기준, 이전 11.2%</div></div>
+      <div class="metric"><div class="k">테스트</div><div class="v">129 / 129</div><div class="d">신규 2건 추가</div></div>
+    </div>
+    <div class="callout key">
+      <div class="lb">💡 이번 주 핵심</div>
+      <p>병목은 파싱이 아니라 <b>진입점의 중복 변환</b>. 같은 문서를 세 번 열던 구조를 한 번으로 줄임 → 나머지 지표도 함께 상승.</p>
+    </div>
+    <div class="notes">52.1배는 팀 공용 경로 기준. 단일 문서 기준은 8배 수준이라고 덧붙일 것.</div>
+  </div>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 섹션 구분 ===== -->
+<div class="frame"><section class="slide section">
+  <div class="section-no">섹션 1</div>
+  <h2 class="section-title">성과</h2>
+  <p class="section-sub">한 일과 달라진 값</p>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 성과 — split. 왼쪽 설명, 오른쪽 수치가 주인공 ===== -->
+<div class="frame"><section class="slide">
+  <header class="s-head">
+    <div class="s-kicker">성과 01</div>
+    <h2 class="s-title">중복 변환 제거로 문서당 처리 시간 <b>4.7초 → 0.09초</b></h2>
+  </header>
+  <div class="s-body">
+    <div class="split fill">
+      <div class="stack">
+        <ul class="list">
+          <li>같은 docx 를 <b>진입점·추출·검증 세 곳에서 각각 열던 구조</b> 확인
+            <ul class="sub">
+              <li>step04 추출 프롬프트와 compare_reference.js 가 원본을 다시 읽던 경로</li>
+            </ul>
+          </li>
+          <li>한 번 연 결과를 넘겨 쓰도록 진입점 재작성</li>
+          <li>webui 원문 미리보기도 같은 결과 재사용하도록 연결</li>
+        </ul>
+        <div class="row">
+          <span class="commit">a3f9c21</span>
+          <span class="commit">7b1e044</span>
+          <span class="commit">c0d8e3a</span>
+        </div>
+      </div>
+      <div class="pad tint stack">
+        <div class="dim" style="font-size:13px;font-weight:800;letter-spacing:.06em">문서당 처리 시간</div>
+        <div class="ba">
+          <span class="before">4.7초</span>
+          <span class="to">▶</span>
+          <span class="after">0.09초</span>
+        </div>
+        <p class="dim" style="font-size:15px">200쪽 명세서 1건, 동일 장비 3회 평균</p>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 막대 — 같은 단위를 여럿 견줄 때. 값 라벨을 반드시 함께 ===== -->
+<div class="frame"><section class="slide">
+  <header class="s-head">
+    <div class="s-kicker">성과 02</div>
+    <h2 class="s-title">docx 절편 손실률 <b>11.2% → 0.4%</b>, pdf 는 <b>3.8%</b> 잔존</h2>
+  </header>
+  <div class="s-body center">
+    <div class="bars">
+      <div class="bar dim"><span class="lb">docx 이전</span><span class="track"><span style="width:100%"></span></span><span class="val">11.2%</span></div>
+      <div class="bar"><span class="lb">docx 이후</span><span class="track"><span style="width:4%"></span></span><span class="val">0.4%</span></div>
+      <div class="bar"><span class="lb">pdf</span><span class="track"><span style="width:34%"></span></span><span class="val">3.8%</span></div>
+      <div class="bar"><span class="lb">hwp</span><span class="track"><span style="width:10%"></span></span><span class="val">1.1%</span></div>
+    </div>
+    <p class="dim" style="font-size:15px">막대 너비는 가장 큰 값(11.2%) 기준</p>
+  </div>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 대비 — cols-2. 룰을 뺀 장(.plain)으로 리듬을 바꾼다 ===== -->
+<div class="frame"><section class="slide">
+  <header class="s-head plain">
+    <div class="s-kicker">이슈 · 해결</div>
+    <h2 class="s-title">본문 대괄호를 배열로 읽던 오탐, 토큰 단계에서 해결</h2>
+  </header>
+  <div class="s-body">
+    <div class="cols-2">
+      <div class="callout warn">
+        <div class="lb">✕ 이전</div>
+        <p><code>items[2].name</code> 을 배열 번호로 판정 → 항목 ID 에서 제외</p>
+        <p class="dim" style="font-size:15px">같은 형태 <b>18건</b> 누락</p>
+      </div>
+      <div class="callout good">
+        <div class="lb">✓ 이후</div>
+        <p>토큰 단계에서 <b>이름에 붙은 대괄호</b>와 홀로 쓰인 배열 표기 구분</p>
+        <p class="dim" style="font-size:15px">항목 ID <b>239 → 257건</b></p>
+      </div>
+    </div>
+    <div class="callout def">
+      <div class="lb">📖 토큰</div>
+      <p>글을 더 잘게 못 쪼개는 최소 조각으로 나눈 것. 이름·괄호·기호가 각각 다른 조각이 되어, 같은 대괄호라도 앞에 이름이 붙었는지로 구분 가능.</p>
+    </div>
+    <div class="notes">질문 대비 — 왜 정규식이 아니라 토큰 단계냐: 정규식은 중첩 대괄호에서 다시 깨짐.</div>
+  </div>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 표 한 장 — 표가 주인공이면 다른 걸 넣지 않는다 ===== -->
+<div class="frame"><section class="slide">
+  <header class="s-head">
+    <div class="s-kicker">진척</div>
+    <h2 class="s-title">계획 6건 중 4건 완료, 남은 2건 다음 주 초 마감</h2>
+  </header>
+  <div class="s-body">
+    <table>
+      <thead><tr><th>계획</th><th>상태</th><th>비고</th></tr></thead>
+      <tbody>
+        <tr><td>진입점 재작성</td><td><span class="badge done">✓ 완료</span></td><td>52.1배 개선</td></tr>
+        <tr><td>대괄호 오탐 수정</td><td><span class="badge done">✓ 완료</span></td><td>ID 18건 회수</td></tr>
+        <tr><td>docx 절편 손실 추적</td><td><span class="badge done">✓ 완료</span></td><td>11.2% → 0.4%</td></tr>
+        <tr><td>webui 미리보기 연결</td><td><span class="badge done">✓ 완료</span></td><td>—</td></tr>
+        <tr><td>pdf 표 병합 규칙</td><td><span class="badge partial">◐ 부분</span></td><td>단순 표만 처리, 병합 칸 남음</td></tr>
+        <tr><td>회귀 테스트 자동화</td><td><span class="badge open">! 미결</span></td><td>09-02 마감</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 포함 관계 — 범위를 말로 늘어놓지 않고 겹으로 보인다 ===== -->
+<div class="frame"><section class="slide">
+  <header class="s-head">
+    <div class="s-kicker">범위</div>
+    <h2 class="s-title">파서가 맡는 부분은 <b>ID 를 가진 절편</b>까지</h2>
+  </header>
+  <div class="s-body">
+    <div class="split rev">
+      <div class="nest">
+        <div class="lv"><span class="cap">명세서 문서 전체</span>
+          <div class="lv"><span class="cap">글자를 뽑아낼 수 있는 문서</span>
+            <div class="lv"><span class="cap">절편으로 자를 수 있는 부분</span>
+              <div class="lv"><span class="cap">항목 ID 를 가진 절편 · 257건</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="callout def">
+          <div class="lb">📖 절편</div>
+          <p>문서를 뜻이 통하는 단위로 자른 조각. 표·목록·본문이 섞여 있어 문서 종류마다 자르는 규칙이 다름.</p>
+        </div>
+        <ul class="list">
+          <li>스캔 이미지 문서는 두 번째 겹에서 빠짐</li>
+          <li>ID 없는 절편은 검증 대상에서 제외</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 흐름 ===== -->
+<div class="frame"><section class="slide">
+  <header class="s-head">
+    <div class="s-kicker">구조</div>
+    <h2 class="s-title">진입점 하나로 모으고 나머지는 결과를 넘겨받는 구조</h2>
+  </header>
+  <div class="s-body center">
+    <div class="flow" style="justify-content:center">
+      <span class="step on">진입점</span><span class="to">→</span>
+      <span class="step">절편 추출</span><span class="to">→</span>
+      <span class="step">ID 인식</span><span class="to">→</span>
+      <span class="step">검증</span><span class="to">→</span>
+      <span class="step">webui</span>
+    </div>
+    <div class="callout key">
+      <div class="lb">💡 바뀐 점</div>
+      <p>이전에는 진입점·절편 추출·검증이 <b>각자 원본을 열던 구조</b>. 지금은 진입점만 열고 나머지는 그 결과를 받음.</p>
+    </div>
+  </div>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 코드 한 장 — 다크 슬라이드 ===== -->
+<div class="frame"><section class="slide dark">
+  <header class="s-head">
+    <div class="s-kicker">부록</div>
+    <h2 class="s-title">진입점 시그니처</h2>
+  </header>
+  <div class="s-body">
+    <div class="panel fill"><span class="c">// 한 번 연 문서를 그대로 넘김 — 아래 단계에서 다시 열지 않음</span>
+<span class="k">export function</span> openOnce(path) {
+  <span class="k">const</span> doc = load(path);
+  <span class="k">return</span> { doc, slices: slice(doc), meta: meta(doc) };
+}</div>
+  </div>
+  <footer class="s-foot"><span>주간 보고 · 35주차</span><span class="s-num"></span></footer>
+</section></div>
+
+<!-- ===== 마무리 ===== -->
+<div class="frame"><section class="slide section">
+  <div class="section-no">다음 주</div>
+  <h2 class="section-title">회귀 테스트 자동화</h2>
+  <p class="section-sub">pdf 표 병합 칸 처리 · 09-02 마감</p>
+  <footer class="s-foot"><span>zloop</span><span class="s-num"></span></footer>
+</section></div>
+
+</div><!-- /.deck -->
+
+<div class="deck-hud">
+  <button data-go="prev" title="이전">‹</button>
+  <span class="num">1 / 1</span>
+  <button data-go="next" title="다음">›</button>
+  <span class="keys">← → 이동 · n 노트 · f 전체화면 · Ctrl+P 인쇄</span>
+</div>
+
+<script>
+// built by build_doc.py - 고치려면 원본 js 를 고치고 다시 조립한다
+/* 덱 동작 원본 — 이 파일이 원본, 산출물에 스크립트를 직접 적지 않는다.
+   DOC-JS:deck 자리표 자리에 build_doc.py 가 끼워 넣는다.
+
+   하는 일 세 가지.
+     1. 스케일   1280×720 판을 뷰포트에 맞춰 통째로 축소한다(--k). 인쇄 때는 원본 크기.
+     2. 넘김     스크롤 스냅 + 키보드. 슬라이드 번호를 채운다.
+     3. 채움률   본문이 넘치거나 빠듯하면 표시한다. 자동으로 줄여주지는 않는다 —
+                 글을 줄이라는 신호다. */
+(function () {
+  var deck = document.querySelector('.deck');
+  if (!deck) return;
+  var frames = [].slice.call(deck.querySelectorAll('.frame'));
+  var slides = frames.map(function (f) { return f.querySelector('.slide'); });
+
+  /* ── 1. 스케일 ───────────────────────────────────────────── */
+  function scale() {
+    var k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    deck.style.setProperty('--k', k);
+  }
+
+  /* ── 3. 채움률 ───────────────────────────────────────────── */
+  /* 자식들의 아래끝이 본문 상자를 넘는지 잰다. 화면 좌표라 스케일이 걸려 있지만
+     비율로만 쓰므로 상관없다. */
+  function fit() {
+    slides.forEach(function (s) {
+      if (!s) return;
+      var body = s.querySelector('.s-body');
+      s.removeAttribute('data-fit');
+      if (!body) return;
+      s.removeAttribute('data-fill');
+      var box = body.getBoundingClientRect();
+      if (box.height <= 0) return;
+
+      /* .fill 은 남은 높이를 다 쓰라고 준 칸이다. 꽉 찬 게 정상이므로 "빠듯"에서 뺀다. */
+      var stretched = false;
+      [].forEach.call(body.children, function (c) {
+        if (c.classList.contains('fill')) stretched = true;
+      });
+
+      /* 넘침은 두 가지로 난다.
+         (가) 안 자르는 칸이 아래로 밀고 나감 → 자리(rect)가 본문 상자 밖으로 나간다.
+         (나) 자르는 칸(.panel 등) 안에서 잘림 → 자리는 멀쩡하고 속만 넘친다.
+         둘 다 봐야 한다. 안 자르는 칸의 scrollHeight 는 글자 높이 반올림으로
+         몇 px 씩 커지므로 (나) 판정에 쓰지 않는다. */
+      var bottom = 0, clipped = false;
+      [].forEach.call(body.querySelectorAll('*'), function (el) {
+        if (el.closest('.notes')) return;
+        var b = el.getBoundingClientRect();
+        if (b.height > 0) bottom = Math.max(bottom, b.bottom - box.top);
+        if (el.clientHeight > 0
+            && getComputedStyle(el).overflowY !== 'visible'
+            && el.scrollHeight > el.clientHeight + 1) clipped = true;
+      });
+
+      var r = bottom / box.height;
+      s.setAttribute('data-fill', Math.round(r * 100));   /* 확인용 — 화면에 안 보인다 */
+      if (clipped || r > 1.005) s.setAttribute('data-fit', 'over');
+      else if (!stretched && r > 0.94) s.setAttribute('data-fit', 'tight');
+    });
+  }
+
+  /* ── 2. 번호 · 넘김 ──────────────────────────────────────── */
+  var total = frames.length;
+  frames.forEach(function (f, i) {
+    var n = f.querySelector('.s-num');
+    if (n && !n.textContent.trim()) n.textContent = (i + 1) + ' / ' + total;
+  });
+
+  var at = 0;
+  function go(i) {
+    at = Math.max(0, Math.min(total - 1, i));
+    frames[at].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    paint();
+  }
+  function paint() {
+    var n = document.querySelector('.deck-hud .num');
+    if (n) n.textContent = (at + 1) + ' / ' + total;
+  }
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { at = frames.indexOf(e.target); paint(); }
+      });
+    }, { threshold: 0.55 });
+    frames.forEach(function (f) { io.observe(f); });
+  }
+
+  var NEXT = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
+  var PREV = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (NEXT.indexOf(e.key) >= 0) { e.preventDefault(); go(at + 1); }
+    else if (PREV.indexOf(e.key) >= 0) { e.preventDefault(); go(at - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(total - 1); }
+    else if (e.key === 'n' || e.key === 'ㅜ') { deck.classList.toggle('show-notes'); fit(); }
+    else if (e.key === 'f' || e.key === 'ㄹ') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+
+  /* 주소 뒤에 ?notes 를 붙이면 발표자 노트를 켠 채로 연다 */
+  if (/[?&]notes\b/.test(location.search)) deck.classList.add('show-notes');
+
+  var hud = document.querySelector('.deck-hud');
+  if (hud) {
+    var p = hud.querySelector('[data-go="prev"]');
+    var x = hud.querySelector('[data-go="next"]');
+    if (p) p.addEventListener('click', function () { go(at - 1); });
+    if (x) x.addEventListener('click', function () { go(at + 1); });
+  }
+
+  /* ── 실행 ────────────────────────────────────────────────── */
+  function all() { scale(); fit(); }
+  window.addEventListener('resize', all);
+  window.addEventListener('load', all);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  all();
+  paint();
+})();
+// end deck
+</script>
+</body>
+</html>
