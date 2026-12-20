@@ -59,7 +59,8 @@ def create(repo, commits, title, kind, folder, to="팀원"):
     log = scope.git(repo, "log", "--reverse", "--format=%h %s", commits).strip().split("\n")
     files = scope.git(repo, "diff", "--name-only", commits).split()
     day = worklog.kst_date()
-    path = Path(folder) / to / f"{day.replace('-', '')}_{re.sub(r'[\s/]+', '_', title)}.md"
+    slug = re.sub(r"[\s/]+", "_", title)
+    path = Path(folder) / to / f"{day.replace('-', '')}_{slug}.md"
     if path.exists():
         raise ValueError(f"이미 있음: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -107,7 +107,9 @@ def page(md):
             k = max((n for n, x in enumerate(out) if '<h2>' in x), default=None)
             if k is not None:
                 c = t.count('class="card')
-                out[k] = re.sub(r'</h2>$', lambda m: f'<small>{c + int(re.search(r"<small>(\d+)</small>", out[k]).group(1)) if "<small>" in out[k] else c}</small></h2>', re.sub(r'<small>\d+</small>', '', out[k]))
+                seen = re.search(r"<small>(\d+)</small>", out[k])
+                total = c + int(seen.group(1)) if seen else c
+                out[k] = re.sub(r'</h2>$', lambda m: f'<small>{total}</small></h2>', re.sub(r'<small>\d+</small>', '', out[k]))
             out.append(t)
             i = j
         elif l == '```change':

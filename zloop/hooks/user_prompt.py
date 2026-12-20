@@ -47,7 +47,8 @@ def closed_notice(role, sid):
     except ValueError:
         return ""
     mine = [r for r in rows if not decisions.is_open(r) and (role == "lead" or r["role"] == role)]
-    path = paths.state("ledger_seen", f"{re.sub(r'[^\w-]', '_', sid)}.json")
+    name = re.sub(r"[^\w-]", "_", sid)
+    path = paths.state("ledger_seen", f"{name}.json")
     try:
         seen = set(json.loads(path.read_text()))
     except (OSError, ValueError):
