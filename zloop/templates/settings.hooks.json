@@ -1,0 +1,107 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook session-start",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook prompt",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Monitor|Write|Edit|NotebookEdit|Agent|Workflow|AskUserQuestion|SendMessage|SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook pre-tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Monitor|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook post-tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook post-tool-fail",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook permission",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook notification",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook subagent-start",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/zloop/.venv/bin/zloop\" hook stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

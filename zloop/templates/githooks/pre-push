@@ -1,0 +1,8 @@
+#!/bin/sh
+Z="${ZLOOP_BIN:-$HOME/zloop/.venv/bin/zloop}"
+[ -x "$Z" ] && exec "$Z" hook git-push "$@"
+case "$2" in
+  /*|./*|../*|file://*) exit 0 ;;
+esac
+echo "push 막힘 — zloop 을 못 찾음: $Z" >&2
+exit 1

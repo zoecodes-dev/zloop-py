@@ -62,6 +62,7 @@ handover = "인계서_run_"
 
 [roles.review]
 duty = "codex 를 못 쓸 때 착지·초안 반증"
+review = true
 on_demand = true
 names = ["review"]
 cwd = "~/work/my_repo"

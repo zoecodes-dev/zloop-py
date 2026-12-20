@@ -7,6 +7,7 @@ from pathlib import Path
 from . import pc
 from .channel import cli as channel_cli
 from .core import config, migrate
+from .hooks import cli as hooks_cli
 from .ledger import cli as ledger_cli
 from .orders import cli as orders_cli
 from .pc import check, heavy, mem_guard, sync_copies
@@ -102,6 +103,7 @@ def main(argv=None):
     channel_cli.register(sub)
     ledger_cli.register(sub)
     orders_cli.register(sub)
+    hooks_cli.register(sub)
     args = ap.parse_args(argv)
     try:
         args.func(args)

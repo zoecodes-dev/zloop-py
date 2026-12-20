@@ -127,7 +127,6 @@ def live_sessions():
 
 def waiting(now, live=None):
     """허락·물음 표시(state/waiting). 표시 뒤 대화 기록이 다시 쓰였으면 풀린 것."""
-    # shortcut: 턴 끝에 글로 물은 것은 Stop 훅 기록이 있어야 함, 훅 단계(6)에서 더함
     live = live_sessions() if live is None else live
     out = []
     for path in paths.state("waiting").glob("*.json"):

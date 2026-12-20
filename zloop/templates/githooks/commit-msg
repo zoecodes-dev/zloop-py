@@ -1,0 +1,4 @@
+#!/bin/sh
+Z="${ZLOOP_BIN:-$HOME/zloop/.venv/bin/zloop}"
+[ -x "$Z" ] || exit 0
+exec "$Z" hook git-commit "$1"
