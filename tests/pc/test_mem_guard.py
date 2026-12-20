@@ -107,3 +107,9 @@ def test_clean_tmp_deletes_nothing_without_a_process_list(tmp_path):
     os.utime(tmp_path / "tmp" / "job-ab12CD", (0, 0))
     assert wsl.clean_tmp(tmp_path / "tmp", tmp_path / "noproc") is None
     assert (tmp_path / "tmp" / "job-ab12CD").exists()
+
+
+def test_protected_processes_are_never_stopped():
+    big = "  20 14 4700000 00:40 python3 -m mlx_lm server\n"
+    assert mem_guard.pick_victim(procs(big), [], ["mlx_lm"])["pid"] == 12
+    assert mem_guard.pick_victim(procs(), ["train\\.py"], ["zloop pc heavy", "train\\.py"]) is None

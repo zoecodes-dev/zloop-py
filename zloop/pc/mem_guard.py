@@ -38,9 +38,10 @@ def parse_ps(text, size):
     return out
 
 
-def pick_victim(procs, patterns):
+def pick_victim(procs, patterns, protect=()):
     """멈출 차례: 감싸개 없는 1G 넘는 python·node → heavy 작업 → mem_victims 패턴. 같은 층은 늦게 뜬 것부터."""
     by_pid = {p["pid"]: p for p in procs}
+    keep = [re.compile(p) for p in protect]
     wrapped = [WRAPPER, *map(re.compile, patterns)]
 
     def under(proc):
@@ -55,11 +56,13 @@ def pick_victim(procs, patterns):
     def found(kind, proc):
         return {"kind": kind, "pid": proc["pid"], "cmd": worklog.mask(proc["cmd"][:160])}
 
-    loose = [p for p in procs if p["bytes"] >= GIB and RUNTIME.search(p["cmd"]) and p["pid"] != os.getpid()
+    # 보호 대상(mem_protect)은 어느 층에서도 안 멈춤. 감싸개 판정에는 조상으로 남김
+    stoppable = [p for p in procs if not any(k.search(p["cmd"]) for k in keep)]
+    loose = [p for p in stoppable if p["bytes"] >= GIB and RUNTIME.search(p["cmd"]) and p["pid"] != os.getpid()
              and ".vscode-server" not in p["cmd"] and not under(p)]
     if loose:
         return found("loose", max(loose, key=lambda p: p["bytes"]))
-    latest = sorted(procs, key=lambda p: p["etime"])
+    latest = sorted(stoppable, key=lambda p: p["etime"])
     for proc in latest:
         if RUNTIME.search(proc["cmd"]) and WRAPPER.search(proc["cmd"]):
             return found("heavy", proc)
@@ -70,7 +73,7 @@ def pick_victim(procs, patterns):
     return None
 
 
-def tick(low, floor, patterns, io):
+def tick(low, floor, patterns, io, protect=()):
     """한 번 보고 다음에 볼 때까지 기다릴 초를 돌려줌."""
     available = io.available()
     if not available or available >= low:  # 0 은 못 읽음 — 아무것도 안 멈춤
@@ -84,7 +87,7 @@ def tick(low, floor, patterns, io):
     if cleaned:
         record = {**record, "tmp": cleaned}
         available = io.available()
-    victim = pick_victim(procs, patterns) if available < floor else None
+    victim = pick_victim(procs, patterns, protect) if available < floor else None
     if victim:
         record = {**record, "stopped": victim, "result": io.stop(victim)}
     io.log(record)
@@ -137,7 +140,7 @@ def main(loop=False):
         floor = heavy.size_bytes(places.get("mem_floor", host.MEM_FLOOR)) or heavy.size_bytes(host.MEM_FLOOR)
         wait = SLOW
         try:
-            wait = tick(low, floor, places.get("mem_victims", []), io)
+            wait = tick(low, floor, places.get("mem_victims", []), io, places.get("mem_protect", []))
         except (OSError, ValueError, re.error, subprocess.SubprocessError) as e:
             print(f"mem_guard: {e}", file=sys.stderr)
         if not (loop or os.environ.get("INVOCATION_ID")):
