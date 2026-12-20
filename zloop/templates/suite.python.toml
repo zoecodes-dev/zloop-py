@@ -1,0 +1,12 @@
+# <저장소>/.zloop-suite.toml 로 복사해 고쳐 씀
+tests = ["test_*.py", "*_test.py"]
+run = [".venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "{file}"]
+link = [".venv"]
+copy = []          # 시험에 필요한 gitignore 파일
+never = []         # 안 돌림(경로 또는 폴더/)
+solo = []          # 다른 시험 없이 혼자
+nocache = []       # 저장소 밖을 읽어 장부에 안 담음
+jobs = 2
+budget = 540       # 초 — 넘기면 exit 3
+timeout = 900
+fail_pattern = '(?m)^FAILED (\S+)'

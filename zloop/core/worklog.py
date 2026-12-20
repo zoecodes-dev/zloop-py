@@ -114,8 +114,14 @@ _MASKS = [(re.compile(p, flags | re.ASCII), repl) for p, repl, flags in [
 _MAX = 500
 
 
-def mask(cmd):
-    s = str(cmd or "")
+def mask_lines(text):
+    """비밀값만 가리고 길이는 그대로."""
+    s = str(text or "")
     for pattern, repl in _MASKS:
         s = pattern.sub(repl, s)
+    return s
+
+
+def mask(cmd):
+    s = mask_lines(cmd)
     return f"{s[:_MAX]} …(+{len(s) - _MAX})" if len(s) > _MAX else s

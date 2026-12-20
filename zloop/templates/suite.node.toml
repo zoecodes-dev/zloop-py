@@ -1,0 +1,5 @@
+# <저장소>/.zloop-suite.toml 로 복사해 고쳐 씀
+tests = ["*.test.js"]
+run = ["node", "--test", "--test-concurrency=1", "--test-force-exit", "{file}"]
+link = ["node_modules"]
+jobs = 2

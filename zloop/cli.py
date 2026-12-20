@@ -12,6 +12,8 @@ from .ledger import cli as ledger_cli
 from .orders import cli as orders_cli
 from .pc import check, heavy, mem_guard, sync_copies
 from .session import cli as session_cli
+from .suite import merge as suite_merge
+from .suite import runner as suite_runner
 
 
 def run_migrate(args):
@@ -104,7 +106,14 @@ def main(argv=None):
     ledger_cli.register(sub)
     orders_cli.register(sub)
     hooks_cli.register(sub)
-    args = ap.parse_args(argv)
+    sub.add_parser("suite", help="시험 묶음", add_help=False)
+    sub.add_parser("suite-merge", help="머지 전 묶음 시험", add_help=False)
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] in (["suite"], ["suite-merge"]):
+        tool = suite_runner if argv[0] == "suite" else suite_merge
+        args = argparse.Namespace(func=lambda _: sys.exit(tool.main(argv[1:])))
+    else:
+        args = ap.parse_args(argv)
     try:
         args.func(args)
     except (ValueError, TimeoutError, subprocess.CalledProcessError) as e:
