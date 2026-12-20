@@ -1,0 +1,10 @@
+[Unit]
+Description=zloop 메모리 지키기
+
+[Service]
+ExecStart=%h/.local/bin/zloop pc mem-guard --loop
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

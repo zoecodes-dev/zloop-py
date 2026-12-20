@@ -1,0 +1,8 @@
+[Unit]
+Description=zloop 하루 점검(지시·트리·문서·codex 정리)
+
+[Service]
+Type=oneshot
+Environment=PATH={path}
+ExecStart={zloop} daily
+TimeoutStartSec=3600

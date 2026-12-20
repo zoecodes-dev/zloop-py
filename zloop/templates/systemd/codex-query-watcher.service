@@ -1,0 +1,10 @@
+[Unit]
+Description=codex 질의 감시
+
+[Service]
+ExecStart=%h/.local/bin/zloop review watch --repo %h/work/my_repo
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

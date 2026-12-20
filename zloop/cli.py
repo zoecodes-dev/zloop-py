@@ -10,6 +10,7 @@ from .docs import cli as docs_cli
 from .core import config, migrate
 from .hooks import cli as hooks_cli
 from .ledger import cli as ledger_cli
+from .maint import cli as maint_cli
 from .orders import cli as orders_cli
 from .pc import check, heavy, mem_guard, sync_copies
 from .review import cli as review_cli
@@ -111,6 +112,7 @@ def main(argv=None):
     hooks_cli.register(sub)
     review_cli.add(sub)
     docs_cli.add(sub)
+    maint_cli.add(sub)
     sub.add_parser("suite", help="시험 묶음", add_help=False)
     sub.add_parser("suite-merge", help="머지 전 묶음 시험", add_help=False)
     argv = sys.argv[1:] if argv is None else list(argv)

@@ -1,0 +1,9 @@
+[Unit]
+Description=zloop 하루 점검 타이머
+
+[Timer]
+OnCalendar=*-*-* 07:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
