@@ -51,5 +51,5 @@ def test_install_daily_writes_plist_and_reloads_it(tmp_path):
     assert calls == [("bootout", False), ("bootstrap", True)]
 
 
-def test_keep_awake_wraps_with_caffeinate():
-    assert macos.keep_awake(["pytest", "-q"]) == ["caffeinate", "-i", "pytest", "-q"]
+def test_keep_awake_watches_the_given_process():
+    assert macos.keep_awake(123) == ["caffeinate", "-i", "-w", "123"]

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from . import pc
 from .core import config, migrate
-from .pc import check, sync_copies
+from .pc import check, heavy, mem_guard, sync_copies
 
 
 def run_migrate(args):
@@ -48,6 +48,23 @@ def run_measure(args):
     host.report()
 
 
+def run_heavy(args):
+    if args.runs:
+        print(heavy.runs_table(args.runs))
+        return
+    cmd = args.cmd[1:] if args.cmd[:1] == ["--"] else args.cmd
+    if not cmd:
+        sys.exit("사용: zloop pc heavy [--mem 3G] [--name 이름] [--slots k] [--short] -- <명령>")
+    try:
+        sys.exit(heavy.run(cmd, args.name, args.mem, args.slots, args.short))
+    except ValueError as e:
+        sys.exit(f"zloop pc heavy: {e}")
+
+
+def run_mem_guard(args):
+    mem_guard.main(args.loop)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="zloop")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -65,6 +82,17 @@ def main(argv=None):
     e = pcs.add_parser("measure", help="macOS 실측(-- <명령> 이면 그 명령의 메모리 최고치)")
     e.add_argument("cmd", nargs=argparse.REMAINDER)
     e.set_defaults(func=run_measure)
+    h = pcs.add_parser("heavy", help="무거운 작업 자리를 받아 메모리 상한 안에서 명령 실행")
+    h.add_argument("--mem", help="작업 메모리 상한(예 3G)")
+    h.add_argument("--name", help="대기·기록에 보일 이름")
+    h.add_argument("--slots", type=int, default=1, help="이 작업이 쓸 자리 수")
+    h.add_argument("--short", action="store_true", help="10분 안 일 — 마지막 자리, 10분에 끊음")
+    h.add_argument("--runs", nargs="?", type=int, const=20, help="지난 실행 N 줄")
+    h.add_argument("cmd", nargs=argparse.REMAINDER)
+    h.set_defaults(func=run_heavy)
+    g = pcs.add_parser("mem-guard", help="메모리 바닥 감시")
+    g.add_argument("--loop", action="store_true", help="계속 돎")
+    g.set_defaults(func=run_mem_guard)
     args = ap.parse_args(argv)
     args.func(args)
 

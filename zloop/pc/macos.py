@@ -13,6 +13,8 @@ GIB = 1024 ** 3
 DISK_FLOOR_GB = 10  # 추측 — 228GiB 맥에서 여유 15.8GiB 가 평소였음
 DOCS_DEFAULT = "~/Documents/zloop"
 SKIP_DIRS = ("Library",)  # 열어 볼 일 없고 접근 권한 창이 뜸
+# 16GiB 맥 시작값(추측): 평소 남은 메모리 3GiB 안팎, bge-m3 적재 3.73GiB
+SLOTS, HEAVY_MEM, MEM_LOW, MEM_FLOOR = 1, "4G", "2G", "1G"
 PRESSURE = {1: "정상", 2: "주의", 4: "위험"}
 
 
@@ -60,6 +62,23 @@ def footprint(pid):
     return buf[9] if lib.proc_pid_rusage(pid, 0, ctypes.byref(buf)) == 0 else 0
 
 
+def group_bytes(pgid):
+    """프로세스 묶음의 footprint 합."""
+    return sum(map(footprint, group_pids(out("ps", "-axo", "pgid=,pid="), pgid)))
+
+
+def process_bytes(pid, rss):
+    return footprint(pid) or rss  # 남의 프로세스는 footprint 를 못 읽음
+
+
+def wrap(cmd, mem, cpu=None):
+    return list(cmd)  # cgroup 이 없어 상한은 group_bytes 를 재서 지킴, CPU 상한은 없음
+
+
+def clean_tmp():
+    return None  # /tmp 가 디스크라 메모리가 모자랄 때 지울 까닭이 없음
+
+
 def peak(cmd, interval=0.5):
     """명령(프로세스 묶음)을 돌리고 footprint 합 최고치를 stderr 에 찍음."""
     # shortcut: interval 사이의 순간값은 놓침, 상한을 엄격히 지켜야 하면 간격을 줄이거나 프로세스별 lifetime_max 로 교체
@@ -67,8 +86,7 @@ def peak(cmd, interval=0.5):
     top = 0
     try:
         while proc.poll() is None:
-            pids = group_pids(out("ps", "-axo", "pgid=,pid="), proc.pid)
-            top = max(top, sum(map(footprint, pids)))
+            top = max(top, group_bytes(proc.pid))
             time.sleep(interval)
     finally:
         if proc.poll() is None:
@@ -124,5 +142,6 @@ def install_daily(label, args, hour=7, minute=30, directory=None, run=subprocess
     return path
 
 
-def keep_awake(cmd):
-    return ["caffeinate", "-i", *cmd]
+def keep_awake(pid):
+    """pid 가 도는 동안 잠들지 않게 하는 곁 프로세스 명령."""
+    return ["caffeinate", "-i", "-w", str(pid)]
