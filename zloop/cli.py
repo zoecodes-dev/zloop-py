@@ -1,11 +1,14 @@
 """`zloop <명령>` 진입점."""
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
 from . import pc
+from .channel import cli as channel_cli
 from .core import config, migrate
 from .pc import check, heavy, mem_guard, sync_copies
+from .session import cli as session_cli
 
 
 def run_migrate(args):
@@ -93,8 +96,13 @@ def main(argv=None):
     g = pcs.add_parser("mem-guard", help="메모리 바닥 감시")
     g.add_argument("--loop", action="store_true", help="계속 돎")
     g.set_defaults(func=run_mem_guard)
+    session_cli.register(sub)
+    channel_cli.register(sub)
     args = ap.parse_args(argv)
-    args.func(args)
+    try:
+        args.func(args)
+    except (ValueError, TimeoutError, subprocess.CalledProcessError) as e:
+        sys.exit(f"zloop: {e}")
 
 
 if __name__ == "__main__":

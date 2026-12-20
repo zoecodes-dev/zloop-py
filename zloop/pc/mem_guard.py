@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 
+from ..channel import send
 from ..core import config, paths, worklog
 from . import heavy
 from . import host as pc_host
@@ -17,7 +18,7 @@ RUNTIME = re.compile(r"^(?:\S*/)?(?:python[\d.]*|node)(?:\s|$)", re.I)
 WRAPPER = re.compile(r"zloop(?:\.cli)? pc heavy\b")
 
 
-def _seconds(elapsed):
+def elapsed_seconds(elapsed):
     """ps etime `[[일-]시:]분:초` → 초."""
     days, _, clock = elapsed.rpartition("-")
     total = 0
@@ -34,7 +35,7 @@ def parse_ps(text, size):
         if m:
             pid = int(m.group(1))
             out.append({"pid": pid, "ppid": int(m.group(2)), "bytes": size(pid, int(m.group(3)) * 1024),
-                        "etime": _seconds(m.group(4)), "cmd": m.group(5)})
+                        "etime": elapsed_seconds(m.group(4)), "cmd": m.group(5)})
     return out
 
 
@@ -94,6 +95,16 @@ def tick(low, floor, patterns, io, protect=()):
     return FAST
 
 
+def _tell_lead(record, log_path):
+    victim = record["stopped"]
+    try:
+        note = send.create("mem-guard", "lead", f"메모리 바닥 {record['avail_mb']}MB — {victim['kind']} 정지")
+        note.write_text(f"남은 메모리 {record['avail_mb']}MB 에서 멈춤({record.get('result')}): "
+                        f"pid {victim['pid']} {victim['cmd']}\n많이 쓰던 프로세스: {log_path}\n", encoding="utf-8")
+    except (OSError, ValueError, TimeoutError) as e:  # 알림 실패가 감시를 멈추지 않음
+        print(f"mem_guard: 채널에 못 남김 — {e}", file=sys.stderr)
+
+
 class _Io:
     def __init__(self, host):
         self.host, self.cleaned_at = host, 0.0
@@ -125,9 +136,9 @@ class _Io:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as f:
             f.write(line + "\n")
-        # shortcut: 멈춘 사실은 기록과 stderr 로만 알림, 채널이 생기는 4단계에서 lead 에 글을 남김
         if "stopped" in record:
             print(f"mem_guard: {line}", file=sys.stderr)
+            _tell_lead(record, path)
 
 
 def main(loop=False):

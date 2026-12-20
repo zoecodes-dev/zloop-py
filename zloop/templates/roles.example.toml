@@ -1,0 +1,73 @@
+# ~/.zloop/roles.toml 로 복사해 고쳐 씀. cwd 는 자기 저장소로.
+# names[0] 이 세션 제목(claude -n). 36GB PC 기준 구성, 모델·effort 는 추측.
+
+[roles.lead]
+duty = "모든 세션 통솔 — 재현·판정·지시·배정·결정 장부·푸시 계획·하루 실수 검토"
+names = ["lead"]
+cwd = "~/work/my_repo"
+model = "fable"
+effort = "xhigh"
+handover = "인계서_lead_"
+# 몰아 읽기: ★ 없는 채널 글은 모아 두었다가 깨움
+wait_batch = { from = ["*"], hold_min = 60 }
+
+[roles.worker1]
+duty = "배정받은 것만 고침·시험·커밋·착지 보고"
+names = ["worker1"]
+cwd = "~/work/my_repo-w1"
+model = "opus"
+effort = "high"
+handover = "인계서_worker1_"
+
+[roles.worker2]
+duty = "배정받은 것만 고침·시험·커밋·착지 보고"
+names = ["worker2"]
+cwd = "~/work/my_repo-w2"
+model = "opus"
+effort = "high"
+handover = "인계서_worker2_"
+
+[roles.worker3]
+duty = "배정받은 것만 고침·시험·커밋·착지 보고"
+names = ["worker3"]
+cwd = "~/work/my_repo-w3"
+model = "opus"
+effort = "high"
+handover = "인계서_worker3_"
+
+[roles.research]
+duty = "계측·자료 조사·진짜 문제인지 가르기"
+names = ["research"]
+cwd = "~/work/my_repo-R"
+model = "opus"
+effort = "high"
+handover = "인계서_research_"
+
+[roles.design]
+duty = "루프 관리(훅·도구·규칙)·설계 문서·보고서"
+names = ["design"]
+cwd = "~/work/my_repo"
+model = "opus"
+effort = "high"
+handover = "인계서_design_"
+send = "block"
+
+[roles.run]
+duty = "코드를 고치지 않고 긴 실행·배치를 무거운 작업 자리로 돌리고 lead 에 보고"
+names = ["run"]
+cwd = "~/work/my_repo"
+model = "opus"
+effort = "medium"
+handover = "인계서_run_"
+
+[roles.review]
+duty = "codex 를 못 쓸 때 착지·초안 반증"
+on_demand = true
+names = ["review"]
+cwd = "~/work/my_repo"
+model = "opus"
+effort = "high"
+handover = "인계서_review_"
+
+[watch]
+_all = ["메시지 없이 파일만 쓰는 세션·도구를 기다릴 때만(배경 실행): zloop channel watch <내 역할> --until"]

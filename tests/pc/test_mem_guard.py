@@ -2,6 +2,7 @@ import os
 import time
 from types import SimpleNamespace
 
+from zloop.core import paths
 from zloop.pc import mem_guard, wsl
 
 GIB = 1024 ** 3
@@ -113,3 +114,16 @@ def test_protected_processes_are_never_stopped():
     big = "  20 14 4700000 00:40 python3 -m mlx_lm server\n"
     assert mem_guard.pick_victim(procs(big), [], ["mlx_lm"])["pid"] == 12
     assert mem_guard.pick_victim(procs(), ["train\\.py"], ["zloop pc heavy", "train\\.py"]) is None
+
+
+def test_stop_is_reported_to_lead_through_the_channel(tmp_path, capsys):
+    paths.places_file().write_text(f'channels = "{tmp_path / "ch"}"\n', encoding="utf-8")
+    record = {"avail_mb": 900, "stopped": {"kind": "heavy", "pid": 7, "cmd": "node x"}, "result": "SIGTERM"}
+    mem_guard._Io(None).log(record)
+    [note] = (tmp_path / "ch" / "세션").iterdir()
+    assert note.name.startswith("mem-guard→lead_") and "node x" in note.read_text(encoding="utf-8")
+
+
+def test_stop_without_channel_folder_still_logs(capsys):
+    mem_guard._Io(None).log({"avail_mb": 900, "stopped": {"kind": "heavy", "pid": 7, "cmd": "node x"}})
+    assert paths.state("mem_guard.jsonl").exists() and "node x" in capsys.readouterr().err
