@@ -7,6 +7,8 @@ from pathlib import Path
 from . import pc
 from .channel import cli as channel_cli
 from .core import config, migrate
+from .ledger import cli as ledger_cli
+from .orders import cli as orders_cli
 from .pc import check, heavy, mem_guard, sync_copies
 from .session import cli as session_cli
 
@@ -98,6 +100,8 @@ def main(argv=None):
     g.set_defaults(func=run_mem_guard)
     session_cli.register(sub)
     channel_cli.register(sub)
+    ledger_cli.register(sub)
+    orders_cli.register(sub)
     args = ap.parse_args(argv)
     try:
         args.func(args)
