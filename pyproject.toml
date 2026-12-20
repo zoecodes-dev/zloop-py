@@ -22,4 +22,4 @@ include = ["zloop*"]
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-zloop = ["templates/*", "templates/githooks/*"]
+zloop = ["templates/*", "templates/githooks/*", "templates/review/*"]

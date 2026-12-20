@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ..core import config, paths
 from ..session import roles
+from ..suite import ledger
 from . import common
 
 X = r"(?:[^\n;&|]|[<>]&|&>)"
@@ -212,6 +213,36 @@ def _future_commands(text):
     return f"채널 본문에 아직 안 붙은 명령 번호 cmd#{' · cmd#'.join(map(str, bad))} — 지금 마지막 cmd#{last}" if bad else None
 
 
+EVIDENCE = [rf"(?m)^{k}\s*[:：].*cmd#\d+" for k in ("잠금", "A/B", "변이")]
+
+
+def suite_missing(text):
+    """codex 질의에 착지 검증 근거가 없으면 까닭, 있으면 None."""
+    if re.search(r"(?m)^스위트 없음[:：]\s*\S", text) or all(re.search(p, text) for p in EVIDENCE):
+        return None
+    folder = f"{ledger.root() / 'results'}/"
+    bad = []
+    for name in dict.fromkeys(re.findall(re.escape(folder) + r"""([^\s`'")\]]+\.md)""", text)):
+        try:
+            head = "\n".join(Path(folder, name).read_text(encoding="utf-8").split("\n")[:15])
+        except OSError:
+            bad.append(f"{name} 없음")
+            continue
+        sha = re.search(r"(?m)^# 스위트 ([0-9a-f]{7,})", head)
+        again = re.search(r"(?m)^- 재현: (.*)$", head)
+        left = re.search(r"· 남음 (\d+)", head)
+        if not again or "--touched" not in again[1] or "--baseline" not in again[1]:
+            bad.append(f"{name} — --touched·--baseline 없이 돈 스위트")
+        elif not left or left[1] != "0":
+            bad.append(f"{name} — 남음 {left[1] if left else '?'}(안 끝남)")
+        elif not sha or sha[1] not in text:
+            bad.append(f"{name} — 스위트 sha 가 질의에 없음(amend 전 판?)")
+        else:
+            return None
+    return (f"codex 질의에 착지 검증 근거가 없음{' — ' + ' · '.join(bad) if bad else ''}. `zloop suite --touched <기점> --baseline <기점>` 결과 md 경로와"
+            " sha 를 적거나, 「잠금: … cmd#N」·「A/B: … cmd#N」·「변이: … cmd#N」 세 줄, 또는 「스위트 없음: <까닭>」")
+
+
 def _file_check(tool, args, role):
     """(판정, 이름, 까닭) 또는 None."""
     f = str(args.get("file_path") or args.get("notebook_path") or "")
@@ -229,6 +260,9 @@ def _file_check(tool, args, role):
             why = _future_commands(_after_text(tool, args))
             if why:
                 return "deny", "채널 본문 아직 없는 명령 번호", why
+        if tool == "Write" and channels and f.startswith(f"{channels}/codex/질의_codex_"):
+            if why := suite_missing(str(args.get("content") or "")):
+                return "deny", "codex 질의 근거 없음", why
         if _owner_doc(f) and (hits := body_hits(_after_text(tool, args) or "")):
             return "deny", "오너용 문서 본문 내부 번호", (f"오너용 문서 본문에 내부 번호·코드 이름({Path(f).name}):\n" + "\n".join(hits[:5])
                                                   + "\n→ `## 근거` 절 뒤로 옮기거나 쉬운 말로")
