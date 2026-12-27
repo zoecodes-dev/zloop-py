@@ -21,7 +21,7 @@ description: 한국어 사내 배포용 매뉴얼·운영 가이드·절차 문�
 | 복사 버튼 | `</body>` 바로 앞에 `<!--DOC-JS:manual-->`. 원본은 `manual.js` (`.cmdbox pre` 에 `button.lc` 를 붙인다) |
 | 조립 | 다 쓴 뒤 `python .claude/skills/js-flow-viz/build_doc.py <문서>.html` (WSL 에서는 `python3 ~/docs/.claude/skills/js-flow-viz/build_doc.py`). 조립하면 CSS·JS 가 인라인돼 단독으로 열린다 |
 | 클래스 | `doc-manual.css` 에 정의된 것만 쓴다. 확인은 `grep -o '^[a-z.]*\.[a-z-]*' doc-manual.css`. `references/html-doc.md` 의 `.cmd`·`.outfig`·`.legend` 등은 이 양식에 **없다** (명령 블록은 `.cmdbox`, 출력 예시는 `.out`, 화면 예시는 `.screen`) |
-| 구조 견본 | `260818 교육자료 & cswap 매뉴얼 등/3_setup_manual.html` 이 골격 견본이다(`nav.side` + `main` + `section`). CSS 를 베끼려고 열지 않는다. 4번 cswap 매뉴얼은 다른 양식이라 견본이 아니다 |
+| 구조 견본 | 먼저 만든 매뉴얼 하나(예: `setup_manual.html`)를 골격 견본으로 정한다(`nav.side` + `main` + `section`). CSS 를 베끼려고 열지 않는다. |
 | CSS 결함 | 산출물이 아니라 `doc-manual.css` 를 고친다. 고친 뒤 기존 매뉴얼도 다시 조립한다 |
 | 사실 확인 | 프로젝트 명령·옵션·기본값은 WSL 에서 직접 실행해 확인한다. 파이프라인 클론이 여럿이므로(`~/work` 아래) 경로를 짐작하지 말고 어느 클론 기준인지 zloop 에게 확인한다 |
 | 검사 | 조립한 **뒤의** HTML 에 `scripts/audit.py` 를 돌린다(조립 전에는 CSS 가 없어 클래스 검사가 전부 걸린다). 「쓰지 않는 스타일」에 공용 클래스(`screen`·`sk`·`claude`·`indent`, JS 가 붙이는 `done`)가 나오는 것은 정상 |
